@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Panel · D’Baby Salva</title>
+<style>
+:root{--lav:#a79bdb;--lav-d:#5b4a9e;--lav-l:#ece8fa;--ink:#2e2552;--bg:#fbf9ff;--card:#fff;--muted:#5f5880;--line:#e2dcf5;--err:#c0392b;--ok:#2f9e7a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lav-d:#cfc6f5;--lav-l:#2d2650;--ink:#f1eeff;--bg:#1a1530;--card:#252046;--muted:#b9b1dc;--line:#3a3363}}
+:root[data-theme="dark"]{--lav-d:#cfc6f5;--lav-l:#2d2650;--ink:#f1eeff;--bg:#1a1530;--card:#252046;--muted:#b9b1dc;--line:#3a3363}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3{margin:0 0 8px;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 18px;background:color-mix(in srgb,var(--bg) 75%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+nav{display:flex;gap:6px;flex-wrap:wrap}nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:600}
+nav button[aria-pressed="true"]{background:var(--lav);border-color:var(--lav);color:#2e2552}
+main{max-width:980px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:10px}.wrap{flex-wrap:wrap;justify-content:flex-start;margin-top:8px}
+.badge{background:var(--lav-l);color:var(--lav-d);border-radius:999px;padding:3px 12px;font-weight:700;font-size:.85rem}
+.btn{background:var(--lav);color:#2e2552;border:0;border-radius:999px;padding:11px 20px;font-weight:700;transition:transform .1s}
+.btn:active{transform:scale(.96)}.btn.s{padding:7px 14px;font-size:.9rem}
+.btn.ghost{background:transparent;border:2px solid var(--lav);color:var(--lav-d)}.btn.danger{background:transparent;border:2px solid var(--err);color:var(--err)}
+label{display:block;font-weight:600;font-size:.85rem;margin-top:8px}
+input:not([type=checkbox]):not([type=color]),select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-top:3px}
+input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:flex;align-items:center;gap:6px;margin:0}
+.bar{display:flex;gap:12px;align-items:center;margin-bottom:12px}.bar select{width:auto}
+ul{margin:6px 0;padding-left:20px}.err{color:var(--err);min-height:1.3em}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.imgs span{position:relative}.imgs img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.imgs span button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:22px;height:22px;background:var(--err);color:#fff}
+.up{display:grid;place-items:center;width:72px;height:72px;border:2px dashed var(--lav);border-radius:12px;cursor:pointer;margin:0;font-size:.8rem}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th{text-align:left;font-size:.8rem;color:var(--muted)}td{padding:4px 4px 4px 0}
+.pf img{max-width:100%;max-height:420px;border-radius:12px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ok);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+#toast.bad{background:var(--err)}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-transparency:reduce){header{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head>
+<body>
+<div id="root"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const sb=supabase.createClient(CONFIG.url,CONFIG.key);
+const $=s=>document.querySelector(s),R=$('#root');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'S/ '+Number(n).toFixed(2);
+const ST={pendiente_pago:'Pendiente de pago',comprobante_recibido:'Comprobante recibido',pagado:'Pagado',preparando:'Preparando',enviado:'Enviado',entregado:'Entregado',cancelado:'Cancelado'};
+const wa=p=>{const d=p.replace(/\D/g,'');return (d.length===9?'51':'')+d};
+const rd=tr=>Object.fromEntries([...tr.querySelectorAll('input')].map(i=>[i.name,i.type==='checkbox'?i.checked:i.value]));
+let T='orders',F='comprobante_recibido';
+
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=(bad?'bad ':'')+'show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className=bad?'bad':'',3500)}
+async function ok(p,m){const r=await p;if(r.error){toast(r.error.message,1);return null}if(m)toast(m);return r}
+function login(msg=''){R.innerHTML=`<form id="lg" class="card" style="max-width:380px;margin:12vh auto"><h1>Panel de D’Baby Salva</h1><label>Correo<input type="email" name="e" required autocomplete="username"></label><label>Contraseña<input type="password" name="p" required autocomplete="current-password"></label><p class="err" role="alert">${msg}</p><button class="btn">Entrar</button></form>`}
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();if(!session)return login();
+  const a=await sb.from('admins').select('user_id').maybeSingle();
+  if(!a.data){await sb.auth.signOut();return login('Esta cuenta no tiene permisos de administradora.')}
+  shell();
+}
+function shell(){
+  R.innerHTML=`<header><b>D’Baby Salva · Panel</b><nav>${[['orders','Pedidos'],['products','Productos'],['settings','Ajustes']].map(([k,n])=>`<button data-act="tab" data-k="${k}" aria-pressed="${T===k}">${n}</button>`).join('')}<button data-act="out">Salir</button></nav></header><main id="v"></main>`;
+  ({orders,products,settings})[T]();
+}
+
+/* ---------- Pedidos ---------- */
+function acts(o){const s=o.status;let h='<div class="rw wrap">';
+  if(s==='comprobante_recibido')h+=`<input class="note" placeholder="Nota para el cliente (opcional)" style="max-width:260px"><button class="btn s" data-act="appr">Aprobar pago</button><button class="btn s ghost" data-act="rej">Rechazar</button>`;
+  if(s==='pagado')h+=`<button class="btn s" data-act="st" data-v="preparando">Marcar preparando</button>`;
+  if(s==='preparando')h+=`<input class="trk" placeholder="Agencia o seguimiento" value="${esc(o.tracking_info||'')}" style="max-width:260px"><button class="btn s" data-act="ship">Marcar enviado</button>`;
+  if(s==='enviado')h+=`<button class="btn s" data-act="st" data-v="entregado">Marcar entregado</button>`;
+  if(!['entregado','cancelado'].includes(s))h+=`<button class="btn s danger" data-act="cancel">Cancelar y devolver stock</button>`;
+  return h+'</div>'}
+async function orders(){
+  const v=$('#v');v.innerHTML='<p>Cargando…</p>';
+  sb.rpc('expire_unpaid_orders');
+  let q=sb.from('orders').select('*,order_items(*),payment_proofs(*)').order('created_at',{ascending:false}).limit(100);
+  if(F!=='all')q=q.eq('status',F);
+  const r=await ok(q);if(!r)return;
+  v.innerHTML=`<div class="bar"><select id="fs" aria-label="Filtrar por estado">${[['all','Todos'],...Object.entries(ST)].map(([k,n])=>`<option value="${k}" ${F===k?'selected':''}>${n}</option>`).join('')}</select><span>${r.data.length} pedidos</span></div>`+
+  (r.data.map(o=>{const pf=[...o.payment_proofs].sort((a,b)=>a.created_at<b.created_at?1:-1)[0];
+    return `<article class="card" data-id="${o.id}"><div class="rw"><b>${o.code}</b><span class="badge">${ST[o.status]}</span></div>
+    <p>${esc(o.customer_name)} · <a href="https://wa.me/${wa(o.customer_phone)}" target="_blank" rel="noopener">${esc(o.customer_phone)}</a><br>${esc(o.address)}${o.address_reference?' ('+esc(o.address_reference)+')':''}</p>
+    <ul>${o.order_items.map(i=>`<li>${i.quantity} × ${esc(i.product_name)} · ${esc(i.size)} · ${esc(i.color)} · ${money(i.unit_price)}</li>`).join('')}</ul>
+    <p>Envío ${money(o.shipping_cost)} · <b>Total ${money(o.total)}</b></p>
+    ${pf?`<button class="btn s ghost" data-act="proof" data-path="${esc(pf.file_path)}">Ver captura</button><div class="pf"></div>`:''}${acts(o)}</article>`}).join('')||'<p>No hay pedidos en este estado.</p>');
+}
+
+/* ---------- Productos ---------- */
+async function products(){
+  const [c,p]=await Promise.all([ok(sb.from('categories').select('id,name').order('sort_order')),ok(sb.from('products').select('*,product_variants(*),product_images(*)').order('created_at',{ascending:false}))]);
+  if(!c||!p)return;
+  const vr=(x,n)=>`<td><input name="size" value="${esc(x.size||'')}" placeholder="0-3 m"></td><td><input name="color" value="${esc(x.color||'')}" placeholder="Blanco"></td><td><input name="hex" type="color" value="${x.color_hex||'#dddddd'}"></td><td><input name="price" type="number" step="0.01" min="0" value="${x.price??''}"></td><td><input name="stock" type="number" min="0" value="${x.stock??0}"></td>`;
+  $('#v').innerHTML=`<form id="np" class="card"><h2>Nuevo producto</h2><div class="g2"><label>Nombre<input name="n" required></label><label>Categoría<select name="c">${c.data.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label></div><label>Descripción<input name="d"></label><p></p><button class="btn">Crear producto</button></form>`+
+  p.data.map(x=>`<article class="card" data-id="${x.id}"><div class="rw"><h3>${esc(x.name)}</h3><label class="ck"><input type="checkbox" data-act="pact" ${x.is_active?'checked':''}> Visible en la tienda</label></div>
+  <div class="imgs">${[...x.product_images].sort((a,b)=>a.sort_order-b.sort_order).map(i=>`<span><img src="${esc(i.url)}" alt=""><button data-act="dimg" data-i="${i.id}" aria-label="Quitar foto">×</button></span>`).join('')}<label class="up">+ Foto<input type="file" accept="image/*" data-act="upimg" hidden></label></div>
+  <div class="tw"><table><tr><th>Talla</th><th>Color</th><th>Tono</th><th>Precio S/</th><th>Stock</th><th></th></tr>
+  ${x.product_variants.map(y=>`<tr data-v="${y.id}">${vr(y)}<td><button class="btn s" data-act="svar">Guardar</button> <button class="btn s ghost" data-act="dvar">Borrar</button></td></tr>`).join('')}
+  <tr data-new>${vr({})}<td><button class="btn s" data-act="avar">Agregar</button></td></tr></table></div></article>`).join('');
+}
+
+/* ---------- Ajustes ---------- */
+async function settings(){
+  const [s,z]=await Promise.all([ok(sb.from('store_settings').select('*').eq('id',1).single()),ok(sb.from('shipping_zones').select('*').order('name'))]);
+  if(!s||!z)return;const d=s.data;
+  $('#v').innerHTML=`<form id="ss" class="card"><h2>Pagos y contacto</h2><div class="g2"><label>Número de Yape<input name="yape_number" value="${esc(d.yape_number)}"></label><label>Titular (como sale en Yape)<input name="yape_holder" value="${esc(d.yape_holder)}"></label><label>Número de Plin<input name="plin_number" value="${esc(d.plin_number)}"></label><label>WhatsApp (con 51)<input name="whatsapp" value="${esc(d.whatsapp)}"></label><label>Horas de reserva<input name="reservation_hours" type="number" min="1" max="168" value="${d.reservation_hours}"></label></div><p></p><button class="btn">Guardar</button></form>
+  <section class="card"><h2>Zonas de envío</h2>${z.data.map(x=>`<div class="rw wrap" data-z="${x.id}"><b style="min-width:180px">${esc(x.name)}</b><label>Costo<input name="cost" type="number" step="0.01" min="0" value="${x.cost}"></label><label>Gratis desde<input name="free_over" type="number" step="0.01" min="0" value="${x.free_over??''}" placeholder="Nunca"></label><label class="ck"><input name="active" type="checkbox" ${x.is_active?'checked':''}> Activa</label><button class="btn s" data-act="zsave">Guardar</button></div>`).join('')}</section>`;
+}
+
+/* ---------- Eventos ---------- */
+const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Math.random().toString(36).slice(2,5);
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.type==='checkbox'||b.type==='file')return;
+  const a=b.dataset.act,card=b.closest('article,[data-z]'),id=card?.dataset.id,tr=b.closest('tr');
+  if(a==='tab'){T=b.dataset.k;shell()}
+  else if(a==='out'){await sb.auth.signOut();login()}
+  else if(a==='proof'){const r=await ok(sb.storage.from('payment-proofs').createSignedUrl(b.dataset.path,3600));if(r)card.querySelector('.pf').innerHTML=`<a href="${r.data.signedUrl}" target="_blank" rel="noopener"><img src="${r.data.signedUrl}" alt="Captura del pago"></a>`}
+  else if(a==='appr'||a==='rej'){const note=card.querySelector('.note').value.trim()||null;if(await ok(sb.rpc('review_payment',{p_order_id:id,p_approve:a==='appr',p_note:note}),a==='appr'?'Pago aprobado':'Pago rechazado'))orders()}
+  else if(a==='st'){if(await ok(sb.from('orders').update({status:b.dataset.v}).eq('id',id),'Estado actualizado'))orders()}
+  else if(a==='ship'){if(await ok(sb.from('orders').update({status:'enviado',tracking_info:card.querySelector('.trk').value.trim()||null}).eq('id',id),'Pedido enviado'))orders()}
+  else if(a==='cancel'){if(confirm('¿Cancelar este pedido? El stock volverá a estar disponible.')&&await ok(sb.from('orders').update({status:'cancelado'}).eq('id',id),'Pedido cancelado'))orders()}
+  else if(a==='dimg'){if(await ok(sb.from('product_images').delete().eq('id',b.dataset.i),'Foto quitada'))products()}
+  else if(a==='svar'||a==='avar'){const v=rd(tr);if(!v.size.trim()||!v.color.trim()||v.price===''){return toast('Completa talla, color y precio.',1)}
+    const row={size:v.size.trim(),color:v.color.trim(),color_hex:v.hex,price:+v.price,stock:parseInt(v.stock)||0};
+    const q=a==='svar'?sb.from('product_variants').update(row).eq('id',tr.dataset.v):sb.from('product_variants').insert({...row,product_id:id});
+    if(await ok(q,a==='svar'?'Variante guardada':'Variante agregada'))products()}
+  else if(a==='dvar'){if(confirm('¿Borrar esta variante?')&&await ok(sb.from('product_variants').delete().eq('id',tr.dataset.v),'Variante borrada'))products()}
+  else if(a==='zsave'){const v=rd(card);await ok(sb.from('shipping_zones').update({cost:+v.cost,free_over:v.free_over===''?null:+v.free_over,is_active:v.active}).eq('id',card.dataset.z),'Zona guardada')}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='fs'){F=t.value;orders()}
+  else if(t.dataset.act==='pact'){await ok(sb.from('products').update({is_active:t.checked}).eq('id',t.closest('article').dataset.id),t.checked?'Producto visible':'Producto oculto')}
+  else if(t.dataset.act==='upimg'&&t.files[0]){
+    const f=t.files[0],pid=t.closest('article').dataset.id,ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=`${pid}/${Date.now()}.${ext}`;
+    const up=await ok(sb.storage.from('product-images').upload(path,f,{contentType:f.type}));if(!up)return;
+    const url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl,n=t.closest('article').querySelectorAll('.imgs span').length;
+    if(await ok(sb.from('product_images').insert({product_id:pid,url,sort_order:n}),'Foto subida'))products()}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+  if(f.id==='lg'){const r=await sb.auth.signInWithPassword({email:d.e,password:d.p});if(r.error)return login('Correo o contraseña incorrectos.');boot()}
+  else if(f.id==='np'){if(await ok(sb.from('products').insert({name:d.n.trim(),slug:slug(d.n),category_id:d.c,description:d.d||null,is_active:true}),'Producto creado'))products()}
+  else if(f.id==='ss'){await ok(sb.from('store_settings').update({yape_number:d.yape_number.trim(),yape_holder:d.yape_holder.trim(),plin_number:d.plin_number.trim()||null,whatsapp:d.whatsapp.trim(),reservation_hours:parseInt(d.reservation_hours)||24}).eq('id',1),'Ajustes guardados')}
+});
+boot();
+</script>
+</body>
+</html>
