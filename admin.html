@@ -13,18 +13,18 @@
 --p:var(--color-primary);--pd:var(--color-primary-dark);--pl:var(--color-primary-light);--cr:var(--color-cream);--bg:var(--color-bg);--sf:var(--color-surface);--tx:var(--color-text);--mu:var(--color-text-muted);--bd:var(--color-border);--ease:cubic-bezier(.2,.9,.3,1);
 color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--tx);font:1rem/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:radial-gradient(ellipse at 0% 100%,rgba(196,228,119,.20),transparent 38%),radial-gradient(ellipse at 100% 0%,rgba(142,132,200,.17),transparent 40%),linear-gradient(135deg,#F8F5FC 0%,#FBF8F2 52%,#F6F6EF 100%);background-attachment:fixed;color:var(--tx);font:1rem/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:19;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
 h1{font-size:1.8rem;margin:6px 0 14px}h2{font-size:1.4rem;margin-bottom:10px}h3{font-size:1.1rem;margin-bottom:8px}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--pl);outline-offset:2px}
 .mu{color:var(--mu)}small{font-size:.85rem}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--bd)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:color-mix(in srgb,#FBF9FE 66%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid rgba(142,132,200,.18)}
 .brand{font-family:Fredoka,sans-serif;font-weight:700;font-size:1.25rem;color:var(--pd)}
 .ib{background:none;border:1px solid var(--bd);border-radius:999px;padding:6px 14px;font-weight:600;margin-left:6px;transition:transform .35s var(--ease)}
 main{max-width:860px;margin:0 auto;padding:16px 18px calc(110px + env(safe-area-inset-bottom,0px))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:1px solid var(--bd)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,#FBF9FE 64%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-top:1px solid rgba(142,132,200,.18)}
 .tabs button{position:relative;flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;border-radius:14px;padding:7px 6px;font-size:.78rem;font-weight:600;color:var(--mu);transition:transform .35s var(--ease),background .2s}
 .tabs button[aria-pressed="true"]{color:var(--pd);background:var(--sf)}
 .tabs i{position:absolute;top:2px;right:calc(50% - 26px);background:var(--color-error);color:#fff;font-style:normal;font-size:.7rem;font-weight:700;border-radius:999px;min-width:18px;padding:0 5px;text-align:center}
@@ -42,7 +42,7 @@ main{max-width:860px;margin:0 auto;padding:16px 18px calc(110px + env(safe-area-
 .oc summary::-webkit-details-marker{display:none}.oc[open] summary{border-bottom:1px solid var(--bd)}.oc .body{padding:14px 16px}
 .oc .body p{margin:0 0 10px}.oc ul{margin:4px 0 10px;padding-left:20px}
 .step{background:var(--sf);border-radius:14px;padding:14px;margin-top:8px}.step p{margin:0 0 10px}
-.btn{background:var(--p);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:600;transition:transform .35s var(--ease),background .2s}
+.btn{background:linear-gradient(135deg,#9B90D7 0%,#8E84C8 100%);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:600;transition:transform .35s var(--ease),background .2s}
 .btn:hover{background:var(--pd)}.btn:active,.chip:active,.tabs button:active,.ib:active,.pcard:active{transform:scale(.97);transition-duration:.1s}
 .btn.s{padding:8px 14px;font-size:.9rem}.btn.ghost{background:transparent;border:2px solid var(--p);color:var(--pd)}.btn.danger{background:transparent;border:2px solid var(--color-error);color:#A43F3F}.btn.full{width:100%}
 .btn:disabled{opacity:.5}
@@ -71,8 +71,31 @@ dialog::backdrop{background:rgba(38,33,56,.45);-webkit-backdrop-filter:blur(6px)
 dialog[open]{animation:up .3s var(--ease)}@keyframes up{from{transform:translateY(24px);opacity:0}}
 .sh{padding:22px;position:relative}.sh h2{padding-right:44px}.x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--sf);font-size:1.2rem}
 .pf img{max-width:100%;max-height:440px;border-radius:12px;margin-top:8px}
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1)}
+.brand{background:linear-gradient(110deg,#4A3F7A 0%,#8E84C8 60%,#6B8A30 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card,.pcard{transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out),border-color .2s ease}
+@media (hover:hover) and (pointer:fine){
+  .card:hover,.pcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(74,63,122,.09);border-color:var(--pl)}
+  .btn:not(:disabled):hover{transform:translateY(-1px)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}dialog[open]{animation:none}}
-@media (prefers-reduced-transparency:reduce){.top,.tabs,body::before{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.top,.tabs{background:rgba(250,247,253,.97)}}
+@media (prefers-reduced-transparency:reduce){.top,.tabs,body::before{background:#F7F4FB;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.ib,.btn{transition:transform .18s var(--ease),box-shadow .18s ease,background .18s ease,border-color .18s ease}
+.ib{background:rgba(255,255,255,.46);border-color:rgba(142,132,200,.24);padding:8px 16px}
+.btn{box-shadow:0 5px 14px rgba(74,63,122,.12)}
+.tabs{isolation:isolate}
+.tabs button{z-index:0;min-height:62px;color:var(--mu);transition:color .18s ease,background .22s ease,transform .16s var(--ease),box-shadow .22s ease}
+.tabs button svg{transition:transform .2s var(--ease-out)}
+.tabs button[aria-pressed=true]{z-index:1;color:var(--pd);background:linear-gradient(135deg,rgba(226,221,248,.82),rgba(248,245,253,.94));box-shadow:inset 0 0 0 1px rgba(142,132,200,.15),0 4px 12px rgba(74,63,122,.06)}
+.tabs button[aria-pressed=true] svg{transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){
+  .ib:hover{background:rgba(255,255,255,.82);border-color:var(--pl);transform:translateY(-1px)}
+  .btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(74,63,122,.19)}
+  .tabs button:not([aria-pressed=true]):hover{background:rgba(142,132,200,.08);color:var(--pd)}
+}
+.ib:active,.btn:not(:disabled):active,.tabs button:active{transform:scale(.97);transition-duration:.1s}
+@media (prefers-reduced-motion:reduce){.ib,.btn,.tabs button,.tabs button svg{transition:none}}
 </style>
 </head>
 <body>
@@ -186,7 +209,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.type==='file')return;
   const a=b.dataset.act,card=b.closest('details,.vr,.sh'),id=card?.dataset.id,pid=dlg.querySelector('.sh')?.dataset.id;
   const afterOrder=async()=>{await orders(true);badge()};
-  if(a==='tab'){T=b.dataset.k;shell()}
+  if(a==='tab'){T=b.dataset.k;document.querySelectorAll('.tabs [data-act="tab"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===T)));go();badge()}
   else if(a==='refresh')go();
   else if(a==='out'){await sb.auth.signOut();login()}
   else if(a==='close')dlg.close();
