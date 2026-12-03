@@ -96,6 +96,42 @@ dialog[open]{animation:up .3s var(--ease)}@keyframes up{from{transform:translate
 }
 .ib:active,.btn:not(:disabled):active,.tabs button:active{transform:scale(.97);transition-duration:.1s}
 @media (prefers-reduced-motion:reduce){.ib,.btn,.tabs button,.tabs button svg{transition:none}}
+.oc{border-radius:19px;overflow:hidden;background:rgba(255,255,255,.9);box-shadow:0 5px 18px rgba(74,63,122,.045)}
+.oc summary{min-height:78px;padding:17px 18px;transition:background .16s ease}
+.oc summary>div{min-width:0}
+.oc summary b{color:var(--pd);letter-spacing:.01em}
+.oc summary .bd{flex:none}
+.oc[open] summary{background:linear-gradient(110deg,rgba(238,234,251,.7),rgba(250,246,238,.55))}
+.oc .body{padding:16px 18px}
+.oc .body>p{line-height:1.55}
+.oc .body a:not(.btn){color:var(--pd);font-weight:650;text-underline-offset:3px}
+.oc[data-status=comprobante_recibido]{border-color:rgba(142,132,200,.42);box-shadow:0 8px 24px rgba(74,63,122,.09)}
+.oc[data-status=comprobante_recibido] summary{border-left:4px solid var(--p)}
+.step{border:1px solid rgba(142,132,200,.14);background:linear-gradient(135deg,rgba(238,234,251,.65),rgba(250,246,238,.72));border-radius:16px;padding:16px}
+.step .btn{min-height:44px}
+.chips{scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(142,132,200,.38) transparent;padding:3px 2px 12px}
+.chip{min-height:42px;border-color:rgba(142,132,200,.2);transition:transform .16s var(--ease-out),background .18s ease,border-color .18s ease,box-shadow .18s ease;scroll-snap-align:start}
+.chip[aria-pressed=true]{background:linear-gradient(135deg,#9B90D7,#8E84C8);border-color:transparent;box-shadow:0 4px 12px rgba(74,63,122,.14)}
+.alert{background:linear-gradient(110deg,rgba(226,221,248,.66),rgba(248,245,253,.84));border-radius:16px}
+input:not([type=checkbox]):not([type=color]):not([type=file]),select,textarea{min-height:44px;border-color:rgba(142,132,200,.24)}
+@media (hover:hover) and (pointer:fine){
+  .oc:not([open]):hover summary{background:rgba(142,132,200,.06)}
+  .chip:not([aria-pressed=true]):hover{background:rgba(142,132,200,.08);border-color:var(--pl)}
+}
+@media (max-width:600px){
+  .tabs{gap:3px;padding-left:8px;padding-right:8px}
+  .tabs button{min-width:0;min-height:58px;padding:7px 3px;font-size:.72rem}
+  .tabs button svg{width:20px;height:20px}
+  .top{padding:9px 12px}
+  .ib{padding:8px 11px;font-size:.88rem}
+  main{padding-left:14px;padding-right:14px}
+  .oc summary{align-items:flex-start;padding:14px 12px}
+  .oc .body{padding:14px 12px}
+  .oc .rw.wr .btn{flex:1 1 100%}
+  .step .rw.wr .btn{flex:1 1 100%}
+}
+@media (pointer:coarse){input,textarea,select{font-size:16px}button,a{touch-action:manipulation}}
+@media (prefers-reduced-motion:reduce){.chip,.oc summary{transition:none}}
 </style>
 </head>
 <body>
@@ -146,7 +182,7 @@ function stepHtml(o){const s=o.status;let h='',c='';
   if(!['entregado','cancelado'].includes(s))c=`<button class="btn danger s" style="margin-top:12px" data-act="cancel">Cancelar pedido</button>`;
   if(s==='cancelado')c=`<button class="btn danger s" style="margin-top:12px" data-act="delo">Eliminar pedido</button>`;return `<div class="step">${h}</div>${c}`}
 function oc(o){const [lb,cl]=STS[o.status],pf=[...o.payment_proofs].sort((a,b)=>a.created_at<b.created_at?1:-1)[0],msg=encodeURIComponent('Hola '+o.customer_name+', te escribimos de D’Baby Salva sobre tu pedido '+o.code+'.');
-  return `<details class="card oc" data-id="${o.id}" data-q="${esc((o.code+' '+o.customer_name+' '+o.customer_phone+' '+(o.recipient_dni||'')).toLowerCase())}"><summary><div><b>${o.code}</b> · ${esc(o.customer_name)}<br><small class="mu">${ago(o.created_at)} · ${money(o.total)} · ${o.order_items.reduce((n,i)=>n+i.quantity,0)} prendas</small></div><span class="bd ${cl}">${lb}</span></summary><div class="body">
+  return `<details class="card oc" data-status="${o.status}" data-id="${o.id}" data-q="${esc((o.code+' '+o.customer_name+' '+o.customer_phone+' '+(o.recipient_dni||'')).toLowerCase())}"><summary><div><b>${o.code}</b> · ${esc(o.customer_name)}<br><small class="mu">${ago(o.created_at)} · ${money(o.total)} · ${o.order_items.reduce((n,i)=>n+i.quantity,0)} prendas</small></div><span class="bd ${cl}">${lb}</span></summary><div class="body">
   <p><b>Cliente</b><br>${esc(o.customer_name)} · ${esc(o.customer_phone)}<br><a href="https://wa.me/${wa(o.customer_phone)}?text=${msg}" target="_blank" rel="noopener">Escribirle por WhatsApp</a></p>
   <p><b>Envío por Shalom</b> <span class="mu">(el cliente paga el flete al recoger)</span><br>Recoge: ${esc(o.customer_name)}${o.recipient_dni?' · DNI '+esc(o.recipient_dni):''}<br>Agencia: ${esc(o.dest_agency||o.address)}<br>${esc([o.dest_city,o.dest_department].filter(Boolean).join(', '))}</p>
   <ul>${o.order_items.map(i=>`<li>${i.quantity} × ${esc(i.product_name)} · ${esc(i.size)} · ${esc(i.color)}</li>`).join('')}</ul>
