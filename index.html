@@ -212,6 +212,45 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
 @media (max-width:760px){.footer-grid{grid-template-columns:1fr 1fr;gap:30px}.footer-brand{grid-column:1/-1;display:grid;grid-template-columns:72px 1fr;column-gap:16px;align-items:center}.footer-brand .ft-logo{grid-row:span 2;width:72px;height:72px;margin:0}.footer-brand h2{align-self:end;margin-bottom:3px}.footer-brand p{align-self:start}.footer-contact{grid-column:1/-1}}
 @media (max-width:520px){.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),300px));column-gap:14px;row-gap:18px}.site-footer{padding-top:42px}.footer-grid{grid-template-columns:1fr;gap:24px}.footer-brand{grid-column:auto}.footer-links,.footer-contact{grid-column:auto}.footer-bottom{flex-direction:column;gap:5px;margin-top:28px}.footer-contact{padding:18px}.footer-actions a{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.footer-links button,.footer-wa,.footer-tiktok{transition:none}}
+@media (max-width:600px){
+  .hero{width:calc(100% - 16px);max-width:440px;margin:12px auto 0;padding:17px 16px;gap:12px;border-radius:22px}
+  .hero-art img{width:clamp(96px,29vw,116px)}
+  .hero-pill{font-size:.68rem;padding:5px 10px;margin-bottom:9px}
+  .hero h1{font-size:clamp(1.55rem,6.6vw,1.9rem);line-height:1.04;max-width:17ch}
+  .hero p{font-size:.92rem;line-height:1.45;margin-bottom:12px;max-width:34ch}
+  .hero-actions .hero-cta,.hero-actions .hero-wa{width:min(100%,300px);min-height:46px;padding:11px 16px}
+}
+.pc .art img.prod{object-fit:contain;padding:5px}
+.pc .price{margin-top:1px}
+.stock{align-self:flex-start;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:700;line-height:1.35}
+.stock.in{background:#EEF6E8;color:#486A2B}
+.stock.low{background:#FFF4DE;color:#8A5A12}
+.stock.out{background:#FDECEC;color:#A43F3F}
+.checkout-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:16px 0 18px;padding:0}
+.checkout-progress li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mu);font-size:.78rem;font-weight:650;text-align:center}
+.checkout-progress li:not(:last-child)::after{content:"";position:absolute;z-index:0;top:14px;left:calc(50% + 19px);width:calc(100% - 38px);height:2px;background:var(--bd)}
+.checkout-progress .step-number{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--bd);border-radius:50%;background:#fff;color:var(--mu);font-size:.78rem}
+.checkout-progress li.done,.checkout-progress li.current{color:var(--pd)}
+.checkout-progress li.done .step-number,.checkout-progress li.current .step-number{border-color:var(--p);background:linear-gradient(135deg,#9B90D7,#8E84C8);color:#fff}
+.checkout-progress li.done::after{background:var(--p)}
+.checkout-total{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;margin:12px 0;padding:10px 13px;border:1px solid rgba(142,132,200,.18);border-radius:14px;background:rgba(250,248,254,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.checkout-total span{font-size:.82rem;color:var(--mu)}
+.checkout-total b{grid-column:2;grid-row:1/3;color:var(--pd);font-size:1.08rem}
+.checkout-total small{grid-column:1;color:var(--mu);font-size:.74rem}
+dialog[data-kind=product]{overscroll-behavior:contain}
+@media (max-width:600px){
+  dialog[data-kind=product]{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:min(90vh,760px);max-height:min(90dvh,760px);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  dialog[data-kind=product][open]{animation:product-sheet-in .24s var(--ease-out) both}
+  @keyframes product-sheet-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+  dialog[data-kind=product] .sh{max-height:min(88vh,740px);max-height:min(88dvh,740px);overflow-y:auto;overscroll-behavior:contain;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+  dialog[data-kind=product] .sh::before{content:"";display:block;width:36px;height:4px;margin:0 auto 14px;border-radius:99px;background:rgba(94,88,115,.26)}
+  dialog[data-kind=product] .gmain img{max-height:30svh}
+  dialog[data-kind=product] .sh .art{max-height:30svh}
+  dialog[data-kind=product] .sh .btn[data-act=add]{position:sticky;bottom:0;z-index:2}
+}
+@media (max-width:760px){.site-footer{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:520px){.social-fabs{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));gap:8px}.wa,.tiktok-fab{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){dialog[data-kind=product][open]{animation:none}.checkout-progress li,.pc{transition:none}}
 </style>
 </head>
 <body>
@@ -250,6 +289,7 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
 <script src="config.js"></script>
 <script>
 const SM=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const checkoutProgress=step=>{const labels=['Carrito','Envío','Pago'];return '<ol class="checkout-progress" aria-label="Paso '+step+' de 3">'+labels.map((label,i)=>{const n=i+1,cls=n<step?'done':n===step?'current':'',current=n===step?' aria-current="step"':'',number=n<step?'✓':n;return '<li class="'+cls+'"'+current+'><span class="step-number">'+number+'</span><span>'+label+'</span></li>'}).join('')+'</ol>'};
 const money=n=>'S/ '+Number(n).toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s), dlg=$('#dlg'), app=$('#app');
@@ -278,7 +318,7 @@ const art=p=>`<span class="art" ${p.img?'':'style="background:'+p.bg+'"'}>${p.im
 
 const NAMES=()=>Object.fromEntries(CATS);
 function filt(){return P.filter(p=>(S.cat==='all'||p.c===S.cat)&&(S.av==='all'||p.s>0)&&(S.pr==='all'||(S.pr==='lt30'?p.p<=30:S.pr==='mid'?(p.p>30&&p.p<=60):p.p>60)))}
-const card=p=>`<button class="pc" data-act="open" data-id="${p.id}">${art(p)}<h3>${esc(p.n)}</h3><span class="price">${money(p.p)}</span><span class="dots">${p.col.map(c=>`<i style="background:${c[1]}" title="${esc(c[0])}"></i>`).join('')}</span><span class="buy">${p.s===0?'Ver detalle':'Comprar'}</span></button>`;
+const card=p=>'<button class="pc" data-act="open" data-id="'+p.id+'">'+art(p)+'<h3>'+esc(p.n)+'</h3><span class="price">'+money(p.p)+'</span><span class="stock '+(p.s===0?'out':p.s<=2?'low':'in')+'">'+(p.s===0?'Agotado':p.s<=2?'Pocas unidades':'Disponible')+'</span><span class="dots" role="img" aria-label="Colores disponibles">'+p.col.map(c=>'<i style="background:'+c[1]+'" title="'+esc(c[0])+'"></i>').join('')+'</span><span class="buy">'+(p.s===0?'Ver detalle':'Comprar')+'</span></button>';
 function home(){
   let l=filt();if(S.sort==='asc')l=[...l].sort((a,b)=>a.p-b.p);if(S.sort==='desc')l=[...l].sort((a,b)=>b.p-a.p);
   const nm=NAMES()[S.cat]||'Todo',tt=S.cat==='all'?'Ropa para bebés':esc(nm),opt=(v,cur,t)=>`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`;
@@ -330,7 +370,7 @@ async function myOrders(){
   show(`<h2>Mis pedidos</h2><p class="mu" style="margin:0 0 4px">Hola, ${esc(((S.me&&S.me.name)||'').split(' ')[0])}. Aquí ves cómo va cada pedido.</p>${data.length?data.map(mo).join(''):'<p>Aún no tienes pedidos. ¡Mira nuestras prendas!</p>'}<button class="btn ghost" style="margin-top:14px" data-act="logout">Cerrar sesión</button>`);
 }
 function upd(){$('#cnt').textContent=S.cart.reduce((a,i)=>a+i.q,0)}
-function show(h){dlg.innerHTML=`<div class="sh"><button class="x" data-act="close" aria-label="Cerrar">×</button>${h}</div>`;if(!dlg.open)dlg.showModal()}
+function show(h,kind="default"){dlg.dataset.kind=kind;dlg.innerHTML='<div class="sh"><button class="x" data-act="close" aria-label="Cerrar">×</button>'+h+'</div>';if(!dlg.open)dlg.showModal()}
 
 const gallery=p=>{const im=p.imgs||[];if(!im.length)return art(p);const i=Math.min(S.sel.i||0,im.length-1);return `<button class="gmain" data-act="zoom" aria-label="Ampliar foto"><img src="${esc(im[i])}" alt="${esc(p.n)}"><span class="gz">Toca para ampliar</span></button>${im.length>1?`<div class="gth">${im.map((u,k)=>`<button class="${k===i?'on':''}" data-act="gimg" data-k="${k}" aria-label="Ver foto ${k+1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}`};
 function product(id){
@@ -342,19 +382,19 @@ function drawProduct(){
   <div class="lbl">Talla</div><div class="opts">${p.sz.map(s=>`<button class="opt" aria-pressed="${s===sz}" data-act="sz" data-v="${s}">${s}</button>`).join('')}</div>
   <div class="lbl">Color</div><div class="opts">${p.col.map(c=>`<button class="opt" aria-pressed="${c[0]===col}" data-act="col" data-v="${c[0]}">${c[0]}</button>`).join('')}</div>
   <div class="row" style="border:0"><span class="lbl">Cantidad</span><div class="qty"><button data-act="sq" data-d="-1" aria-label="Menos">−</button><b>${q}</b><button data-act="sq" data-d="1" aria-label="Más">+</button></div></div>
-  <button class="btn" data-act="add" ${!vr||vr.stock<1?'disabled':''}>${!vr?'No disponible en esta combinación':vr.stock<1?'Agotado':'Agregar al carrito'}</button>`);
+  <button class="btn" data-act="add" ${!vr||vr.stock<1?'disabled':''}>${!vr?'No disponible en esta combinación':vr.stock<1?'Agotado':'Agregar al carrito'}</button>`, 'product')
 }
 const DEPTS=['Amazonas','Áncash','Apurímac','Arequipa','Ayacucho','Cajamarca','Callao','Cusco','Huancavelica','Huánuco','Ica','Junín','La Libertad','Lambayeque','Lima','Loreto','Madre de Dios','Moquegua','Pasco','Piura','Puno','San Martín','Tacna','Tumbes','Ucayali'];
 function cart(){
   if(!S.cart.length){show(`<h2>Tu carrito</h2><div class="empty-cart"><img src="assets/bunny.png" alt="" width="84" height="84"><p>Tu canastita aún está vacía. Mira las prendas y elige la talla ideal para tu bebé.</p></div><button class="btn" data-act="close">Ver prendas</button>`);return}
-  show(`<h2>Tu carrito</h2>${S.cart.map((i,k)=>`<div class="row"><div><b>${i.n}</b><br><small>${i.sz} · ${i.col} · ${money(i.p)}</small></div><div class="qty"><button data-act="cq" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b>${i.q}</b><button data-act="cq" data-k="${k}" data-d="1" aria-label="Más">+</button></div></div>`).join('')}
+  show(`<h2>Tu carrito</h2>${checkoutProgress(1)}${S.cart.map((i,k)=>`<div class="row"><div><b>${i.n}</b><br><small>${i.sz} · ${i.col} · ${money(i.p)}</small></div><div class="qty"><button data-act="cq" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b>${i.q}</b><button data-act="cq" data-k="${k}" data-d="1" aria-label="Más">+</button></div></div>`).join('')}
   <div class="sum" style="margin:14px 0"><div><span>Subtotal</span><span>${money(sub())}</span></div><div><span>Envío por Shalom</span><span>Lo pagas al recoger</span></div><div class="tot"><span>Total a pagar ahora</span><span>${money(sub())}</span></div></div>
   <p class="mu" style="font-size:.88rem;margin:0 0 12px">Enviamos con Shalom a la agencia que elijas. El costo del envío lo pagas tú en la agencia, cuando recojas tu pedido.</p>
   <button class="btn" data-act="checkout">Continuar</button>`);
 }
 function checkout(err=''){
   const f=S.form;if(S.me&&!f.name){f.name=S.me.name;f.phone=S.me.phone}
-  show(`<h2>Datos para el envío con Shalom</h2><p class="mu" style="margin:0">Quien recoge el pedido debe llevar su DNI a la agencia.</p><form id="f" novalidate>
+  show(`<h2>Datos para el envío con Shalom</h2>${checkoutProgress(2)}<div class="checkout-total"><span>Total de prendas</span><b>${money(sub())}</b><small>El flete Shalom se paga al recoger</small></div><p class="mu" style="margin:0">Quien recoge el pedido debe llevar su DNI a la agencia.</p><form id="f" novalidate>
   <label>Nombre de quien recoge<input type="text" name="name" autocomplete="name" value="${esc(f.name||'')}"></label>
   <label>DNI de quien recoge<input type="text" name="dni" inputmode="numeric" maxlength="11" value="${esc(f.dni||'')}"></label>
   <label>Celular<input type="tel" name="phone" autocomplete="tel" value="${esc(f.phone||'')}"></label>
@@ -387,7 +427,7 @@ async function placeOrder(fd){
 function pay(){
   const o=S.order;
   if(o.done){show(`<h2>¡Gracias, ${esc(o.name.split(' ')[0])}!</h2><div class="ok">Recibimos tu comprobante del pedido ${o.code}.</div><p>Revisaremos tu pago y te avisaremos por WhatsApp cuando esté confirmado. Tu pedido está reservado.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${SET.wa}?text=${encodeURIComponent(`Hola, soy ${o.name}. Pedido ${o.code} por ${money(o.total)}. Ya envié mi comprobante.`)}">Avisar por WhatsApp</a>${S.sess?'<button class="btn ghost" style="margin-top:10px" data-act="acct">Ver mis pedidos</button>':''}`);return}
-  show(`<h2>Paga tu pedido ${o.code}</h2><div class="pay"><span>Yapea o Plinea exactamente</span><big>${money(o.total)}</big><div>Al número <b>${SET.yape}</b></div><div>A nombre de <b>${esc(SET.holder)}</b></div></div>
+  show(`<h2>Paga tu pedido ${o.code}</h2>${checkoutProgress(3)}<div class="pay"><span>Yapea o Plinea exactamente</span><big>${money(o.total)}</big><div>Al número <b>${SET.yape}</b></div><div>A nombre de <b>${esc(SET.holder)}</b></div></div>
   <p style="margin:6px 0">Reservamos tu pedido por 24 horas. Después de pagar, sube la captura.</p><p class="mu" style="font-size:.88rem;margin:0 0 6px">Este monto es solo por las prendas. El envío por Shalom lo pagas al recoger tu pedido en la agencia.</p>
   <label for="proof">Captura del pago</label><input id="proof" type="file" accept="image/*" style="margin:6px 0 12px;width:100%">
   <p class="err" id="perr" role="alert"></p><button class="btn" data-act="send">Enviar comprobante</button>`);
