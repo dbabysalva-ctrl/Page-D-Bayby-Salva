@@ -1,4 +1,4 @@
-# D’Baby Salva
+﻿# D’Baby Salva
 
 Tienda en línea para ropa y accesorios de bebé. La interfaz permite explorar productos, elegir talla y color, calcular el envío, crear pedidos y enviar comprobantes de pago. Incluye un panel privado para administrar pedidos, productos y ajustes de la tienda.
 
@@ -10,7 +10,7 @@ Tienda en línea para ropa y accesorios de bebé. La interfaz permite explorar p
 - Pago manual con Yape o Plin y carga de comprobante.
 - Panel administrativo con acceso mediante Supabase Auth.
 - Gestión de pedidos, productos, variantes, imágenes, zonas de envío y datos de contacto.
-- Diseño adaptable a móviles y tema oscuro según las preferencias del dispositivo.
+- Interfaz adaptable a escritorio y optimizada para móviles, con navegación táctil y formularios aptos para teclado móvil.
 
 ## Tecnologías
 
@@ -62,3 +62,17 @@ Publica `index.html`, `admin.html` y `config.js` en un hosting de sitios estáti
 - `index.html`: tienda y proceso de compra.
 - `admin.html`: panel de administración.
 - `config.js`: URL y clave publicable de Supabase.
+
+## Experiencia móvil
+
+La tienda y el panel administrativo están optimizados para pantallas táctiles y anchos reducidos, manteniendo una distribución amplia en escritorio.
+
+- La tienda presenta el catálogo en dos columnas en teléfonos, con tarjetas compactas, botones cómodos de tocar y filtros organizados en una cuadrícula.
+- Las categorías se recorren horizontalmente con desplazamiento táctil y ajuste de posición.
+- El detalle del producto se abre como una hoja inferior desplazable; el carrito, el acceso de clientes y el checkout se muestran en diálogos que se ajustan a la altura visible.
+- Los campos conservan un tamaño de texto legible para evitar el zoom automático del navegador móvil al enfocarlos.
+- Los diálogos, controles fijos y navegación inferior del panel consideran las áreas seguras de pantalla y el teclado virtual.
+- El panel adapta sus tarjetas, formularios, filtros de pedidos y acciones a pantallas pequeñas; su navegación permanece accesible en la parte inferior.
+- Los estados de foco y pulsación facilitan el uso táctil, y las animaciones respetan la preferencia de movimiento reducido del dispositivo.
+
+Para revisar el resultado en un teléfono, sirve la carpeta raíz con un servidor HTTP y abre la dirección local desde el dispositivo conectado a la misma red.
