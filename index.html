@@ -6,7 +6,11 @@
 <title>D’Baby Salva · Pequeñas prendas, grandes recuerdos</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="preconnect" href="https://cmgsbjqkzxpotpkzjicd.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
 <style>
 :root{--color-primary:#8E84C8;--color-primary-dark:#4A3F7A;--color-primary-light:#B8B0E2;--color-secondary:#C4E477;--color-secondary-dark:#5B7A18;--color-cream:#FAF5E6;--color-bg:#FDFCFF;--color-surface:#F6F4FB;--color-text:#262138;--color-text-muted:#5E5873;--color-border:#E3DEF0;--color-success:#4E8D5E;--color-error:#C85A5A;
 --p:var(--color-primary);--pd:var(--color-primary-dark);--pl:var(--color-primary-light);--s:var(--color-secondary);--cr:var(--color-cream);--bg:var(--color-bg);--sf:var(--color-surface);--tx:var(--color-text);--mu:var(--color-text-muted);--bd:var(--color-border);--er:var(--color-error);--ease:cubic-bezier(.2,.9,.3,1);
@@ -292,19 +296,45 @@ dialog[data-kind=product]{overscroll-behavior:contain}
   .pc .stock{font-size:.68rem}
   .pc .buy{font-size:.8rem}
 }
+
+/* ===== Optimización móvil ===== */
+button,a,.pc,.tile{-webkit-tap-highlight-color:transparent}
+main{min-height:60vh}
+.bar:empty{min-height:35px}
+.sk-hero{height:190px;margin-top:14px;border-radius:22px;background:linear-gradient(110deg,#F1EEF9,#F8F4EC);border:1px solid var(--bd)}
+.sk-bar{height:34px;width:55%;border-radius:10px;margin:28px 0 16px;background:#EEEAF8}
+.sk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sk-card{aspect-ratio:4/6;border-radius:16px;background:#F3F0FA;border:1px solid var(--bd)}
+@media (min-width:601px){.sk-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+.tile .art img.prod,.feat .art img.prod{object-fit:contain}
+.feat .art img.prod{padding:6px}
+.x{width:44px;height:44px;right:10px;top:10px}
+.sh h2{padding-right:52px}
+.qty button{width:44px;height:44px}
+.opt{min-height:44px}
+.cartbtn,.acctbtn{min-height:44px}
+.footer-links button{min-height:44px;display:inline-flex;align-items:center}
+@media (pointer:coarse){.link{padding:12px 6px;margin:-12px -6px}}
+#zoom{height:100vh;height:100dvh}
+@media (max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px){
+  .pc .art{aspect-ratio:4/5;background:linear-gradient(145deg,#F7F5FC,#FAF7F0)}
+  .pc .art img.prod{padding:3px;background:transparent}
+}
+@media (max-width:350px){.pc .art{aspect-ratio:4/5}}
+@media (pointer:coarse){.hero-actions .hero-cta,.hero-actions .hero-wa{min-height:44px}.acctbtn,.footer-links button{min-width:44px}}
 </style>
 </head>
 <body>
 <div class="bar" id="mq" aria-label="Avisos de la tienda"></div>
-<header><div class="wrap hd"><button class="logo" data-act="home"><img src="assets/bunny.png" alt="" width="44" height="44"><span>D’Baby Salva</span></button><nav id="nav" aria-label="Categorías"></nav>
+<header><div class="wrap hd"><button class="logo" data-act="home"><img src="assets/bunny.webp" alt="" width="44" height="44"><span>D’Baby Salva</span></button><nav id="nav" aria-label="Categorías"></nav>
 <button class="acctbtn" id="acct" data-act="acct" aria-label="Mi cuenta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Ingresar</span></button>
 <button class="cartbtn" data-act="cart" aria-label="Abrir carrito"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><b id="cnt">0</b></button></div><div id="mega" hidden></div></header>
-<main class="wrap" id="app"></main>
+<main class="wrap" id="app"><div class="sk" aria-hidden="true"><div class="sk-hero"></div><div class="sk-bar"></div><div class="sk-grid"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div></div></main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img class="ft-logo" src="assets/logo.png" alt="D’Baby Salva" width="80" height="80">
+        <img class="ft-logo" src="assets/logo.webp" alt="D’Baby Salva" width="80" height="80">
         <h2>D’Baby Salva</h2>
         <p>Pequeñas prendas, grandes recuerdos.<br>Suavidad para acompañar sus primeros momentos.</p>
       </div>
@@ -326,7 +356,7 @@ dialog[data-kind=product]{overscroll-behavior:contain}
 <div class="social-fabs"><a class="wa" id="wa-fab" href="https://wa.me/51953193750" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.58 0 .27 5.3.27 11.83c0 2.08.54 4.12 1.58 5.91L.17 24l6.43-1.68a11.8 11.8 0 0 0 5.5 1.36h.01c6.53 0 11.84-5.3 11.84-11.83 0-3.16-1.23-6.13-3.43-8.37ZM12.1 21.68c-1.72 0-3.4-.46-4.87-1.33l-.35-.2-3.82 1 .99-3.72-.23-.38a9.8 9.8 0 0 1-1.5-5.22c0-5.42 4.41-9.82 9.83-9.82 2.63 0 5.1 1.03 6.95 2.88a9.76 9.76 0 0 1 2.88 6.95c0 5.42-4.41 9.84-9.82 9.84zm5.39-7.37c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.18.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.68-2.08-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.38-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.5 1.7.64.72.23 1.37.2 1.88.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.08-.13-.27-.2-.57-.35z"/></svg></a><a class="tiktok-fab" href="https://www.tiktok.com/@dbabysalva.co" target="_blank" rel="noopener noreferrer" aria-label="Visitar TikTok"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.9 2.9 0 0 1-2.9 2.9A2.9 2.9 0 0 1 6.57 15.7a2.9 2.9 0 0 1 2.9-2.9c.28 0 .55.04.81.12V9.4a6.3 6.3 0 0 0-.81-.05A6.35 6.35 0 1 0 15.82 15V8.6a8.18 8.18 0 0 0 4.79 1.54V6.7h-1.02Z"/></svg></a></div>
 <dialog id="dlg"></dialog>
 <dialog id="zoom" aria-label="Foto ampliada"><button class="zbtn" data-act="zclose" aria-label="Cerrar foto"><img id="zimg" alt=""></button></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="config.js"></script>
 <script>
 const SM=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
@@ -356,21 +386,25 @@ const api={
 const S={cat:'all',sort:'rel',cart:[],zone:'',sel:null,form:{},av:'all',pr:'all',sess:null,me:null,myo:[]};
 const sub=()=>S.cart.reduce((a,i)=>a+i.p*i.q,0);
 const ship=()=>0;
-const art=p=>`<span class="art" ${p.img?'':'style="background:'+p.bg+'"'}>${p.img?`<img class="prod" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy">${p.img2?`<img class="prod alt" src="${esc(p.img2)}" alt="" loading="lazy">`:''}`:`<span aria-hidden="true">${p.e}</span>`}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}${p.s===0?'<span class="tag out">Agotado</span>':''}</span>`;
+const art=(p,pri=0)=>`<span class="art" ${p.img?'':'style="background:'+p.bg+'"'}>${p.img?`<img class="prod" src="${esc(p.img)}" alt="${esc(p.n)}" loading="${pri?'eager':'lazy'}" decoding="async"${pri===2?' fetchpriority="high"':''}>${p.img2?`<img class="prod alt" data-src="${esc(p.img2)}" alt="" decoding="async">`:''}`:`<span aria-hidden="true">${p.e}</span>`}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}${p.s===0?'<span class="tag out">Agotado</span>':''}</span>`;
+const loadAlt=r=>{if(r&&r.querySelectorAll)r.querySelectorAll('img.alt[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})};
+const idle=window.requestIdleCallback?f=>requestIdleCallback(f):f=>setTimeout(f,800);
+['pointerover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const c=e.target.closest&&e.target.closest('.pc,.feat');if(c)loadAlt(c)},{passive:true}));
 
 const NAMES=()=>Object.fromEntries(CATS);
 function filt(){return P.filter(p=>(S.cat==='all'||p.c===S.cat)&&(S.av==='all'||p.s>0)&&(S.pr==='all'||(S.pr==='lt30'?p.p<=30:S.pr==='mid'?(p.p>30&&p.p<=60):p.p>60)))}
-const card=p=>'<button class="pc" data-act="open" data-id="'+p.id+'">'+art(p)+'<h3>'+esc(p.n)+'</h3><span class="price">'+money(p.p)+'</span><span class="stock '+(p.s===0?'out':p.s<=2?'low':'in')+'">'+(p.s===0?'Agotado':p.s<=2?'Pocas unidades':'Disponible')+'</span><span class="dots" role="img" aria-label="Colores disponibles">'+p.col.map(c=>'<i style="background:'+c[1]+'" title="'+esc(c[0])+'"></i>').join('')+'</span><span class="buy">'+(p.s===0?'Ver detalle':'Comprar')+'</span></button>';
+const card=(p,i)=>'<button class="pc" data-act="open" data-id="'+p.id+'">'+art(p,i<2?2:i<4?1:0)+'<h3>'+esc(p.n)+'</h3><span class="price">'+money(p.p)+'</span><span class="stock '+(p.s===0?'out':p.s<=2?'low':'in')+'">'+(p.s===0?'Agotado':p.s<=2?'Pocas unidades':'Disponible')+'</span><span class="dots" role="img" aria-label="Colores disponibles">'+p.col.map(c=>'<i style="background:'+c[1]+'" title="'+esc(c[0])+'"></i>').join('')+'</span><span class="buy">'+(p.s===0?'Ver detalle':'Comprar')+'</span></button>';
 function home(){
   let l=filt();if(S.sort==='asc')l=[...l].sort((a,b)=>a.p-b.p);if(S.sort==='desc')l=[...l].sort((a,b)=>b.p-a.p);
   const nm=NAMES()[S.cat]||'Todo',tt=S.cat==='all'?'Ropa para bebés':esc(nm),opt=(v,cur,t)=>`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`;
-  const heroHtml=S.cat==='all'?`<section class="hero" aria-label="Bienvenida"><div class="hero-copy"><span class="hero-pill">Pequeñas prendas, grandes recuerdos</span><h1>Suavidad, ternura y amor en cada detalle</h1><p>Ropa suave y cómoda para acompañar los primeros momentos de tu bebé, o para armar el regalo perfecto.</p><div class="hero-actions"><button class="hero-cta" data-act="scroll-cat">Ver colección ↓</button><a class="hero-wa" href="https://wa.me/${SET.wa}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div><div class="hero-art"><img src="assets/logo.png" alt="D’Baby Salva, pequeñas prendas, grandes recuerdos" width="230" height="230"></div></section>`:'';
+  const heroHtml=S.cat==='all'?`<section class="hero" aria-label="Bienvenida"><div class="hero-copy"><span class="hero-pill">Pequeñas prendas, grandes recuerdos</span><h1>Suavidad, ternura y amor en cada detalle</h1><p>Ropa suave y cómoda para acompañar los primeros momentos de tu bebé, o para armar el regalo perfecto.</p><div class="hero-actions"><button class="hero-cta" data-act="scroll-cat">Ver colección ↓</button><a class="hero-wa" href="https://wa.me/${SET.wa}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div><div class="hero-art"><img src="assets/logo.webp" alt="D’Baby Salva, pequeñas prendas, grandes recuerdos" width="230" height="230"></div></section>`:'';
   app.innerHTML=`${heroHtml}<h2 class="ttl" id="catalogo">${tt}</h2>
   <p class="crumb"><button class="link" data-act="cat" data-id="all">Inicio</button> › ${tt}</p>
-  <div class="tiles">${CATS.filter(c=>c[0]!=='all').map(([id,n])=>{const p=P.find(x=>x.c===id);return `<button class="tile" data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${CIMG[id]?`<span class="art"><img class="prod" src="${esc(CIMG[id])}" alt="" loading="lazy"></span>`:'<span class="art"><img class="tile-logo" src="assets/bunny.png" alt="" aria-hidden="true"></span>'}<span>${esc(n)}</span></button>`}).join('')}</div>
+  <div class="tiles">${CATS.filter(c=>c[0]!=='all').map(([id,n])=>{const p=P.find(x=>x.c===id);return `<button class="tile" data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${CIMG[id]?`<span class="art"><img class="prod" src="${esc(CIMG[id])}" alt="" loading="lazy" decoding="async"></span>`:'<span class="art"><img class="tile-logo" src="assets/bunny.webp" alt="" aria-hidden="true"></span>'}<span>${esc(n)}</span></button>`}).join('')}</div>
   <div class="filters"><select id="fav" aria-label="Disponibilidad">${opt('all',S.av,'Disponibilidad')}${opt('stock',S.av,'Solo en stock')}</select><select id="fpr" aria-label="Precio">${opt('all',S.pr,'Precio')}${opt('lt30',S.pr,'Hasta S/ 30')}${opt('mid',S.pr,'S/ 30 – S/ 60')}${opt('gt60',S.pr,'Más de S/ 60')}</select><select id="sort" aria-label="Ordenar">${opt('rel',S.sort,'Más relevantes')}${opt('asc',S.sort,'Precio: menor a mayor')}${opt('desc',S.sort,'Precio: mayor a menor')}</select><span class="cnt">Estás viendo ${l.length} de ${P.length} productos</span></div>
   <div class="grid">${l.map(card).join('')||'<p>No encontramos productos con esos filtros.</p>'}</div>`;
   startMobileColorCycle();
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches)idle(()=>loadAlt(app));
 }
 function startMobileColorCycle(){
   if(mobileColorTimer){clearInterval(mobileColorTimer);mobileColorTimer=null}
@@ -382,7 +416,7 @@ function startMobileColorCycle(){
     cards.forEach(card=>{
       if(!card.isConnected||document.activeElement===card)return;
       const r=card.getBoundingClientRect();
-      if(r.bottom>0&&r.top<innerHeight)card.classList.toggle('mobile-alt-visible');
+      if(r.bottom>0&&r.top<innerHeight){loadAlt(card);card.classList.toggle('mobile-alt-visible')}
     });
   },2800);
 }
@@ -429,7 +463,7 @@ async function myOrders(){
 function upd(){$('#cnt').textContent=S.cart.reduce((a,i)=>a+i.q,0)}
 function show(h,kind="default"){dlg.dataset.kind=kind;dlg.innerHTML='<div class="sh"><button class="x" data-act="close" aria-label="Cerrar">×</button>'+h+'</div>';if(!dlg.open)dlg.showModal()}
 
-const gallery=p=>{const im=p.imgs||[];if(!im.length)return art(p);const i=Math.min(S.sel.i||0,im.length-1);return `<button class="gmain" data-act="zoom" aria-label="Ampliar foto"><img src="${esc(im[i])}" alt="${esc(p.n)}"><span class="gz">Toca para ampliar</span></button>${im.length>1?`<div class="gth">${im.map((u,k)=>`<button class="${k===i?'on':''}" data-act="gimg" data-k="${k}" aria-label="Ver foto ${k+1}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}`};
+const gallery=p=>{const im=p.imgs||[];if(!im.length)return art(p);const i=Math.min(S.sel.i||0,im.length-1);return `<button class="gmain" data-act="zoom" aria-label="Ampliar foto"><img src="${esc(im[i])}" alt="${esc(p.n)}" decoding="async"><span class="gz">Toca para ampliar</span></button>${im.length>1?`<div class="gth">${im.map((u,k)=>`<button class="${k===i?'on':''}" data-act="gimg" data-k="${k}" aria-label="Ver foto ${k+1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:''}`};
 function product(id){
   const p=P.find(x=>x.id==id);S.sel={p,sz:p.sz[0],col:p.col[0][0],q:1,i:0};drawProduct();
 }
@@ -443,7 +477,7 @@ function drawProduct(){
 }
 const DEPTS=['Amazonas','Áncash','Apurímac','Arequipa','Ayacucho','Cajamarca','Callao','Cusco','Huancavelica','Huánuco','Ica','Junín','La Libertad','Lambayeque','Lima','Loreto','Madre de Dios','Moquegua','Pasco','Piura','Puno','San Martín','Tacna','Tumbes','Ucayali'];
 function cart(){
-  if(!S.cart.length){show(`<h2>Tu carrito</h2><div class="empty-cart"><img src="assets/bunny.png" alt="" width="84" height="84"><p>Tu canastita aún está vacía. Mira las prendas y elige la talla ideal para tu bebé.</p></div><button class="btn" data-act="close">Ver prendas</button>`);return}
+  if(!S.cart.length){show(`<h2>Tu carrito</h2><div class="empty-cart"><img src="assets/bunny.webp" alt="" width="84" height="84"><p>Tu canastita aún está vacía. Mira las prendas y elige la talla ideal para tu bebé.</p></div><button class="btn" data-act="close">Ver prendas</button>`);return}
   show(`<h2>Tu carrito</h2>${checkoutProgress(1)}${S.cart.map((i,k)=>`<div class="row"><div><b>${i.n}</b><br><small>${i.sz} · ${i.col} · ${money(i.p)}</small></div><div class="qty"><button data-act="cq" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b>${i.q}</b><button data-act="cq" data-k="${k}" data-d="1" aria-label="Más">+</button></div></div>`).join('')}
   <div class="sum" style="margin:14px 0"><div><span>Subtotal</span><span>${money(sub())}</span></div><div><span>Envío por Shalom</span><span>Lo pagas al recoger</span></div><div class="tot"><span>Total a pagar ahora</span><span>${money(sub())}</span></div></div>
   <p class="mu" style="font-size:.88rem;margin:0 0 12px">Enviamos con Shalom a la agencia que elijas. El costo del envío lo pagas tú en la agencia, cuando recojas tu pedido.</p>

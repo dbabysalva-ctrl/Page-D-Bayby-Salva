@@ -152,10 +152,24 @@ const FIL=[['comprobante_recibido','Por revisar'],['pendiente_pago','Esperando p
 let T='orders',O=[],OF=null,PR=[],CAT=[];
 
 function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=(bad?'bad ':'')+'show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className=bad?'bad':'',3600)}
+// Reduce la foto antes de subirla (máx. lado largo, WebP/JPEG). Si algo falla, devuelve la original.
+async function shrink(file,max=1200){
+  try{
+    if(!/^image\/(jpe?g|png|webp|heic|heif)$/i.test(file.type))return file;
+    const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+    const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k));
+    const enc=(type,q,bg)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(bg){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(bmp,0,0,w,h);return new Promise(r=>c.toBlob(r,type,q))};
+    let b=await enc('image/webp',.82,false),ext='webp';
+    if(!b||b.type!=='image/webp'){b=await enc('image/jpeg',.82,true);ext='jpg'}
+    if(bmp.close)bmp.close();
+    if(!b||b.size>=file.size)return file;
+    return new File([b],(file.name.replace(/\.[^.]+$/,'')||'foto')+'.'+ext,{type:b.type});
+  }catch(e){return file}
+}
 async function ok(p,m){const r=await p;if(r.error){toast(r.error.message,1);return null}if(m)toast(m);return r}
 function ask(t,m,okl='Sí, continuar'){return new Promise(res=>{const d=$('#cf');d.innerHTML=`<div class="sh"><h2>${t}</h2><p>${m}</p><div class="rw"><button class="btn ghost" value="0">Cancelar</button><button class="btn" value="1">${okl}</button></div></div>`;d.returnValue='';d.onclose=()=>res(d.returnValue==='1');d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));d.showModal()})}
 
-function login(msg=''){R.innerHTML=`<form id="lg" class="card" style="max-width:400px;margin:9vh auto 0"><img src="assets/logo.png" alt="D’Baby Salva" width="120" height="120" style="display:block;margin:0 auto 8px;border-radius:28px;box-shadow:0 10px 24px rgba(74,63,122,.18)"><h1 style="text-align:center;color:var(--pd)">D’Baby Salva</h1><p class="mu" style="text-align:center;margin:0 0 6px">Panel de administración</p><label>Correo<input type="email" name="e" required autocomplete="username"></label><label>Contraseña<input type="password" name="p" id="pw" required autocomplete="current-password"></label><label class="ck"><input type="checkbox" id="sp"> Mostrar contraseña</label><p class="err" role="alert">${msg}</p><button class="btn full">Entrar</button></form>`}
+function login(msg=''){R.innerHTML=`<form id="lg" class="card" style="max-width:400px;margin:9vh auto 0"><img src="assets/logo.webp" alt="D’Baby Salva" width="120" height="120" style="display:block;margin:0 auto 8px;border-radius:28px;box-shadow:0 10px 24px rgba(74,63,122,.18)"><h1 style="text-align:center;color:var(--pd)">D’Baby Salva</h1><p class="mu" style="text-align:center;margin:0 0 6px">Panel de administración</p><label>Correo<input type="email" name="e" required autocomplete="username"></label><label>Contraseña<input type="password" name="p" id="pw" required autocomplete="current-password"></label><label class="ck"><input type="checkbox" id="sp"> Mostrar contraseña</label><p class="err" role="alert">${msg}</p><button class="btn full">Entrar</button></form>`}
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();if(!session)return login();
   const a=await sb.from('admins').select('user_id').maybeSingle();
@@ -164,7 +178,7 @@ async function boot(){
 }
 function shell(){
   const tb=[['orders','Pedidos','<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>'],['products','Productos','<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/>'],['categories','Categorías','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],['settings','Ajustes','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>']];
-  R.innerHTML=`<header class="top"><span class="brand"><img src="assets/bunny.png" alt="" width="34" height="34" style="border-radius:10px;vertical-align:middle;margin-right:8px">D’Baby Salva</span><div><button class="ib" data-act="refresh">Actualizar</button><button class="ib" data-act="out">Salir</button></div></header><main id="v"></main><nav class="tabs" aria-label="Secciones">${tb.map(([k,n,ic])=>`<button data-act="tab" data-k="${k}" aria-pressed="${T===k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}${k==='orders'?'<i id="bg" hidden>0</i>':''}</button>`).join('')}</nav>`;
+  R.innerHTML=`<header class="top"><span class="brand"><img src="assets/bunny.webp" alt="" width="34" height="34" style="border-radius:10px;vertical-align:middle;margin-right:8px">D’Baby Salva</span><div><button class="ib" data-act="refresh">Actualizar</button><button class="ib" data-act="out">Salir</button></div></header><main id="v"></main><nav class="tabs" aria-label="Secciones">${tb.map(([k,n,ic])=>`<button data-act="tab" data-k="${k}" aria-pressed="${T===k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}${k==='orders'?'<i id="bg" hidden>0</i>':''}</button>`).join('')}</nav>`;
   go();badge();
 }
 function go(){({orders,products,categories,settings})[T]()}
@@ -280,11 +294,11 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='sp'){$('#pw').type=t.checked?'text':'password'}
-  else if(t.dataset.act==='upcat'&&t.files[0]){const f=t.files[0],cid=t.closest('[data-c]').dataset.c,ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path='categories/'+cid+'-'+Date.now()+'.'+ext;toast('Subiendo foto…');const up=await ok(sb.storage.from('product-images').upload(path,f,{contentType:f.type}));if(!up)return;const url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;if(await ok(sb.from('categories').update({image_url:url}).eq('id',cid),'Foto de la categoría actualizada'))categories()}
+  else if(t.dataset.act==='upcat'&&t.files[0]){toast('Preparando foto…');const f=await shrink(t.files[0],900),cid=t.closest('[data-c]').dataset.c,ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path='categories/'+cid+'-'+Date.now()+'.'+ext;toast('Subiendo foto…');const up=await ok(sb.storage.from('product-images').upload(path,f,{contentType:f.type,cacheControl:'31536000'}));if(!up)return;const url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;if(await ok(sb.from('categories').update({image_url:url}).eq('id',cid),'Foto de la categoría actualizada'))categories()}
   else if(t.dataset.act==='upimg'&&t.files.length){
     const pid=dlg.querySelector('.sh').dataset.id,fs=[...t.files],mx=await sb.from('product_images').select('sort_order').eq('product_id',pid).order('sort_order',{ascending:false}).limit(1);let n=(mx.data?.[0]?.sort_order??-1)+1,done=0;
-    for(const f of fs){toast('Subiendo foto '+(done+1)+' de '+fs.length+'…');const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=pid+'/'+Date.now()+'-'+done+'.'+ext;
-      const up=await ok(sb.storage.from('product-images').upload(path,f,{contentType:f.type}));if(!up)break;
+    for(const f0 of fs){toast('Preparando foto '+(done+1)+' de '+fs.length+'…');const f=await shrink(f0),ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=pid+'/'+Date.now()+'-'+done+'.'+ext;toast('Subiendo foto '+(done+1)+' de '+fs.length+'…');
+      const up=await ok(sb.storage.from('product-images').upload(path,f,{contentType:f.type,cacheControl:'31536000'}));if(!up)break;
       const url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;if(!await ok(sb.from('product_images').insert({product_id:pid,url,sort_order:n++})))break;done++}
     if(done)toast(done+(done===1?' foto subida':' fotos subidas'));openProd(pid)}
 });
