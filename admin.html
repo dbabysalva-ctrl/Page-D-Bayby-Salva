@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Panel · D’Baby Salva</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
 :root{--color-primary:#8E84C8;--color-primary-dark:#4A3F7A;--color-primary-light:#B8B0E2;--color-secondary:#C4E477;--color-secondary-dark:#5B7A18;--color-cream:#FAF5E6;--color-bg:#FDFCFF;--color-surface:#F6F4FB;--color-text:#262138;--color-text-muted:#5E5873;--color-border:#E3DEF0;--color-success:#4E8D5E;--color-warning:#C98A2E;--color-error:#C85A5A;
@@ -94,7 +96,7 @@ function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=(bad?'bad 
 async function ok(p,m){const r=await p;if(r.error){toast(r.error.message,1);return null}if(m)toast(m);return r}
 function ask(t,m,okl='Sí, continuar'){return new Promise(res=>{const d=$('#cf');d.innerHTML=`<div class="sh"><h2>${t}</h2><p>${m}</p><div class="rw"><button class="btn ghost" value="0">Cancelar</button><button class="btn" value="1">${okl}</button></div></div>`;d.returnValue='';d.onclose=()=>res(d.returnValue==='1');d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));d.showModal()})}
 
-function login(msg=''){R.innerHTML=`<form id="lg" class="card" style="max-width:400px;margin:9vh auto 0"><h1 style="text-align:center;color:var(--pd)">D’Baby Salva</h1><p class="mu" style="text-align:center;margin:0 0 6px">Panel de administración</p><label>Correo<input type="email" name="e" required autocomplete="username"></label><label>Contraseña<input type="password" name="p" id="pw" required autocomplete="current-password"></label><label class="ck"><input type="checkbox" id="sp"> Mostrar contraseña</label><p class="err" role="alert">${msg}</p><button class="btn full">Entrar</button></form>`}
+function login(msg=''){R.innerHTML=`<form id="lg" class="card" style="max-width:400px;margin:9vh auto 0"><img src="assets/logo.png" alt="D’Baby Salva" width="120" height="120" style="display:block;margin:0 auto 8px;border-radius:28px;box-shadow:0 10px 24px rgba(74,63,122,.18)"><h1 style="text-align:center;color:var(--pd)">D’Baby Salva</h1><p class="mu" style="text-align:center;margin:0 0 6px">Panel de administración</p><label>Correo<input type="email" name="e" required autocomplete="username"></label><label>Contraseña<input type="password" name="p" id="pw" required autocomplete="current-password"></label><label class="ck"><input type="checkbox" id="sp"> Mostrar contraseña</label><p class="err" role="alert">${msg}</p><button class="btn full">Entrar</button></form>`}
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();if(!session)return login();
   const a=await sb.from('admins').select('user_id').maybeSingle();
@@ -103,7 +105,7 @@ async function boot(){
 }
 function shell(){
   const tb=[['orders','Pedidos','<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>'],['products','Productos','<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/>'],['settings','Ajustes','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>']];
-  R.innerHTML=`<header class="top"><span class="brand">D’Baby Salva</span><div><button class="ib" data-act="refresh">Actualizar</button><button class="ib" data-act="out">Salir</button></div></header><main id="v"></main><nav class="tabs" aria-label="Secciones">${tb.map(([k,n,ic])=>`<button data-act="tab" data-k="${k}" aria-pressed="${T===k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}${k==='orders'?'<i id="bg" hidden>0</i>':''}</button>`).join('')}</nav>`;
+  R.innerHTML=`<header class="top"><span class="brand"><img src="assets/bunny.png" alt="" width="34" height="34" style="border-radius:10px;vertical-align:middle;margin-right:8px">D’Baby Salva</span><div><button class="ib" data-act="refresh">Actualizar</button><button class="ib" data-act="out">Salir</button></div></header><main id="v"></main><nav class="tabs" aria-label="Secciones">${tb.map(([k,n,ic])=>`<button data-act="tab" data-k="${k}" aria-pressed="${T===k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}${k==='orders'?'<i id="bg" hidden>0</i>':''}</button>`).join('')}</nav>`;
   go();badge();
 }
 function go(){({orders,products,settings})[T]()}
