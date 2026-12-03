@@ -270,6 +270,27 @@ dialog[data-kind=product]{overscroll-behavior:contain}
   .hero-actions{flex-direction:column}
   .hero-actions .hero-cta,.hero-actions .hero-wa{flex-basis:auto;width:100%;min-height:40px}
 }
+/* Catálogo móvil: dos productos visibles por fila sin alterar escritorio. */
+@media (max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px) {
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;gap:12px;padding-bottom:36px}
+  .grid>p{grid-column:1/-1;width:100%}
+  .pc{min-width:0;padding:8px;border-radius:15px;gap:6px}
+  .pc .art{aspect-ratio:1/1;border-radius:10px}
+  .pc .art img.prod{object-fit:contain;padding:2px}
+  .pc h3{min-height:2.4em;font-size:.78rem;line-height:1.2}
+  .pc .price{font-size:.9rem}
+  .pc .stock{max-width:100%;font-size:.6rem;padding:3px 6px}
+  .pc .dots i{width:12px;height:12px}
+  .pc .buy{font-size:.72rem;padding:8px 5px;border-radius:9px}
+}
+@media (max-width:350px) {
+  .grid{grid-template-columns:minmax(0,300px);justify-content:center}
+  .pc .art{aspect-ratio:1.08/1}
+  .pc h3{font-size:.9rem}
+  .pc .price{font-size:1rem}
+  .pc .stock{font-size:.68rem}
+  .pc .buy{font-size:.8rem}
+}
 </style>
 </head>
 <body>
