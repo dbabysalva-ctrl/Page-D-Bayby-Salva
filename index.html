@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#FDFCFF">
 <title>D’Baby Salva · Pequeñas prendas, grandes recuerdos</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -322,6 +323,56 @@ main{min-height:60vh}
 }
 @media (max-width:350px){.pc .art{aspect-ratio:4/5}}
 @media (pointer:coarse){.hero-actions .hero-cta,.hero-actions .hero-wa{min-height:44px}.acctbtn,.footer-links button{min-width:44px}}
+/* Mobile finishing: reliable touch feedback, compact filters and keyboard-safe sheets. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,a,[role="button"]{touch-action:manipulation}
+button,[role="button"],.tile,.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:3px solid var(--pl);outline-offset:3px}
+button:disabled{cursor:not-allowed}
+@media (max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px){
+  .wrap{padding-inline:14px}
+  .hd{min-height:62px;height:auto;gap:8px;padding-block:8px}
+  .logo{gap:7px;font-size:1.1rem;min-width:0}
+  .logo img{width:38px;height:38px;border-radius:12px}
+  .acctbtn,.cartbtn{min-height:44px;justify-content:center}
+  .cartbtn{gap:6px;padding:8px 11px}
+  .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:18px 0 12px}
+  .filters select{width:100%;min-width:0;min-height:46px;padding:9px 10px;font-size:16px}
+  .filters .cnt{grid-column:1/-1;margin:0;font-size:.82rem}
+  .ttl{margin-top:24px}
+  .grid{column-gap:10px;row-gap:16px}
+  .pc{min-height:100%;gap:7px}
+  .pc .buy{min-height:42px;display:flex;align-items:center;justify-content:center}
+  .pc:hover .art .alt{opacity:0}
+  .pc:hover .buy{transform:none;box-shadow:0 4px 12px rgba(74,63,122,.12)}
+  .pc.mobile-alt-visible .art .alt{opacity:1}
+  .tiles{touch-action:pan-y;scrollbar-width:none}
+  .tiles::-webkit-scrollbar{display:none}
+  dialog:not([data-kind="product"]){width:calc(100% - 16px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px);margin:auto}
+  dialog:not([data-kind="product"]) .sh{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px);overflow-y:auto;overscroll-behavior:contain;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+  dialog[data-kind="product"]{padding-bottom:0}
+  dialog[data-kind="product"] .sh{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .sh .btn,.sh form .btn{min-height:48px}
+  .sh label{margin-top:13px}
+  .sh input:not([type="checkbox"]),.sh select,.sh textarea{font-size:16px;min-height:48px}
+  .checkout-total{top:0;margin-top:10px}
+  .social-fabs{z-index:10}
+}
+@media (hover:none){
+  .cartbtn:hover{background:var(--p)}
+  .hero-cta:hover{background:linear-gradient(135deg,#9B90D7 0%,#8E84C8 100%)}
+  .hero-wa:hover{border-color:var(--bd)}
+}
+@media (max-width:350px){
+  .wrap{padding-inline:12px}
+  .hd{gap:5px}
+  .logo{font-size:1rem}
+  .acctbtn{padding-inline:8px}
+  .cartbtn{padding-inline:9px}
+  .filters{grid-template-columns:1fr}
+  .filters .cnt{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){.tiles{scroll-behavior:auto}}
 </style>
 </head>
 <body>

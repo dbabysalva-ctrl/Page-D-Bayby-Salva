@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#FDFCFF">
 <meta name="robots" content="noindex">
 <title>Panel · D’Baby Salva</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -132,6 +133,49 @@ input:not([type=checkbox]):not([type=color]):not([type=file]),select,textarea{mi
 }
 @media (pointer:coarse){input,textarea,select{font-size:16px}button,a{touch-action:manipulation}}
 @media (prefers-reduced-motion:reduce){.chip,.oc summary{transition:none}}
+/* Mobile finishing: keep admin controls reachable above the home indicator and keyboard. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,a,[role="button"]{touch-action:manipulation}
+button,[role="button"],.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:3px solid var(--pl);outline-offset:3px}
+@media (max-width:600px){
+  .top{min-height:58px;padding:8px 12px;gap:8px}
+  .brand{font-size:1.05rem;white-space:nowrap}
+  .top>div{display:flex;gap:6px;flex:none}
+  .ib{min-height:42px;margin:0;padding:8px 11px}
+  main{padding:14px 14px calc(92px + env(safe-area-inset-bottom,0px))}
+  .tabs{padding-top:6px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px));}
+  .tabs button{min-height:58px}
+  .card{padding:14px;border-radius:15px}
+  .rw{align-items:flex-start}
+  .rw>.btn,.rw>.ib{flex-shrink:0}
+  .g2,.g3{grid-template-columns:minmax(0,1fr);gap:0}
+  .pg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pcard{min-width:0;padding:7px;border-radius:14px}
+  .pcard b{font-size:.82rem;overflow-wrap:anywhere}
+  .th{border-radius:10px}
+  .chip{min-height:44px;scroll-snap-align:start}
+  .oc summary{min-height:72px;gap:8px}
+  .oc summary .bd{white-space:normal;text-align:center}
+  .oc .body{overflow-wrap:anywhere}
+  .oc .body .rw{gap:8px}
+  .oc .body .btn{min-height:44px}
+  .oc .body input,.oc .body select,.oc .body textarea,
+  .card input:not([type="checkbox"]),.card select,.card textarea{min-height:48px;font-size:16px}
+  dialog{width:calc(100% - 16px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px);margin:auto}
+  dialog .sh{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px);overflow-y:auto;overscroll-behavior:contain;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+  dialog .sh .btn{min-height:48px}
+  #toast{left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:none;transform:translateY(16px);border-radius:14px}
+  #toast.show{transform:translateY(0)}
+}
+@media (hover:none){.btn:not(.ghost):not(.danger):not(:disabled):hover{background:linear-gradient(135deg,#9B90D7 0%,#8E84C8 100%)}}
+@media (max-width:360px){
+  .brand{font-size:.98rem}
+  .ib{padding-inline:9px;font-size:.82rem}
+  .tabs button{font-size:.66rem}
+  .tabs button svg{width:18px;height:18px}
+  .pg{gap:8px}
+}
 </style>
 </head>
 <body>
