@@ -277,6 +277,7 @@ dialog[data-kind=product]{overscroll-behavior:contain}
   .pc{min-width:0;padding:8px;border-radius:15px;gap:6px}
   .pc .art{aspect-ratio:1/1;border-radius:10px;background:#fff}
   .pc .art img.prod{object-fit:contain;padding:0;background:#fff}
+  .pc.mobile-alt-visible .art .alt,.pc.mobile-alt-visible:hover .art .alt{opacity:1}
   .pc h3{min-height:2.4em;font-size:.78rem;line-height:1.2}
   .pc .price{font-size:.9rem}
   .pc .stock{max-width:100%;font-size:.6rem;padding:3px 6px}
@@ -329,6 +330,7 @@ dialog[data-kind=product]{overscroll-behavior:contain}
 <script src="config.js"></script>
 <script>
 const SM=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+let mobileColorTimer=null;
 const checkoutProgress=step=>{const labels=['Carrito','Envío','Pago'];return '<ol class="checkout-progress" aria-label="Paso '+step+' de 3">'+labels.map((label,i)=>{const n=i+1,cls=n<step?'done':n===step?'current':'',current=n===step?' aria-current="step"':'',number=n<step?'✓':n;return '<li class="'+cls+'"'+current+'><span class="step-number">'+number+'</span><span>'+label+'</span></li>'}).join('')+'</ol>'};
 const money=n=>'S/ '+Number(n).toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -368,6 +370,21 @@ function home(){
   <div class="tiles">${CATS.filter(c=>c[0]!=='all').map(([id,n])=>{const p=P.find(x=>x.c===id);return `<button class="tile" data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${CIMG[id]?`<span class="art"><img class="prod" src="${esc(CIMG[id])}" alt="" loading="lazy"></span>`:'<span class="art"><img class="tile-logo" src="assets/bunny.png" alt="" aria-hidden="true"></span>'}<span>${esc(n)}</span></button>`}).join('')}</div>
   <div class="filters"><select id="fav" aria-label="Disponibilidad">${opt('all',S.av,'Disponibilidad')}${opt('stock',S.av,'Solo en stock')}</select><select id="fpr" aria-label="Precio">${opt('all',S.pr,'Precio')}${opt('lt30',S.pr,'Hasta S/ 30')}${opt('mid',S.pr,'S/ 30 – S/ 60')}${opt('gt60',S.pr,'Más de S/ 60')}</select><select id="sort" aria-label="Ordenar">${opt('rel',S.sort,'Más relevantes')}${opt('asc',S.sort,'Precio: menor a mayor')}${opt('desc',S.sort,'Precio: mayor a menor')}</select><span class="cnt">Estás viendo ${l.length} de ${P.length} productos</span></div>
   <div class="grid">${l.map(card).join('')||'<p>No encontramos productos con esos filtros.</p>'}</div>`;
+  startMobileColorCycle();
+}
+function startMobileColorCycle(){
+  if(mobileColorTimer){clearInterval(mobileColorTimer);mobileColorTimer=null}
+  if(!matchMedia('(max-width:600px) and (pointer:coarse)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cards=[...app.querySelectorAll('.pc')].filter(c=>c.querySelector('.art .alt'));
+  if(!cards.length)return;
+  mobileColorTimer=setInterval(()=>{
+    if(document.hidden)return;
+    cards.forEach(card=>{
+      if(!card.isConnected||document.activeElement===card)return;
+      const r=card.getBoundingClientRect();
+      if(r.bottom>0&&r.top<innerHeight)card.classList.toggle('mobile-alt-visible');
+    });
+  },2800);
 }
 function closeMega(){const m=$('#mega');if(m&&!m.hidden){m.hidden=true;const t=document.querySelector('[data-act="mega"]');if(t)t.setAttribute('aria-expanded','false')}}
 function chrome(){
