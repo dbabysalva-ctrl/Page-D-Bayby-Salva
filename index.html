@@ -110,29 +110,26 @@ const money=n=>'S/ '+Number(n).toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s), dlg=$('#dlg'), app=$('#app');
 const sb=supabase.createClient(CONFIG.url,CONFIG.key);
-let CATS=[['all','Todo']],P=[],ZONES={},SET={wa:'51953193750',yape:'',holder:''};
+let CATS=[['all','Todo']],CIMG={},P=[],ZONES={},SET={wa:'51953193750',yape:'',holder:''};
 const EMO={ropones:'👑',ajuares:'🍼',bodys:'👶',enterizos:'🧸',complementos:'🎀'},BGS=['#e9e3fb','#fde8f0','#e4f1fb','#fff3d6'];
 async function load(){
-  const [c,p,z,s]=await Promise.all([
-    sb.from('categories').select('id,name,slug').eq('is_active',true).order('sort_order'),
+  const [c,p,s]=await Promise.all([
+    sb.from('categories').select('id,name,slug,image_url').eq('is_active',true).order('sort_order'),
     sb.from('products').select('id,name,description,is_featured,category_id,product_variants(id,size,color,color_hex,price,stock,is_active),product_images(url,sort_order)').eq('is_active',true).order('created_at',{ascending:false}),
-    sb.from('shipping_zones').select('*').eq('is_active',true),
     sb.from('store_settings').select('*').eq('id',1).single()]);
-  const er=c.error||p.error||z.error||s.error;if(er)throw er;
-  CATS=[['all','Todo'],...c.data.map(x=>[x.slug,x.name])];
+  const er=c.error||p.error||s.error;if(er)throw er;
+  CATS=[['all','Todo'],...c.data.map(x=>[x.slug,x.name])];CIMG=Object.fromEntries(c.data.filter(x=>x.image_url).map(x=>[x.slug,x.image_url]));
   const slug=Object.fromEntries(c.data.map(x=>[x.id,x.slug]));
   P=p.data.map((x,i)=>{const v=x.product_variants.filter(y=>y.is_active);return {id:x.id,n:x.name,c:slug[x.category_id]||'',e:EMO[slug[x.category_id]]||'🧸',bg:BGS[i%4],...(m=>({img:m[0],img2:m[1]}))([...x.product_images].sort((a,b)=>a.sort_order-b.sort_order).map(i=>i.url)),tag:x.is_featured?'Destacado':'',vars:v,s:v.reduce((a,y)=>a+y.stock,0),p:v.length?Math.min(...v.map(y=>+y.price)):0,sz:[...new Set(v.map(y=>y.size))],col:[...new Map(v.map(y=>[y.color,y.color_hex||'#ddd'])).entries()]}}).filter(x=>x.vars.length);
-  ZONES=Object.fromEntries(z.data.map(x=>[x.id,{n:x.name,c:+x.cost,free:x.free_over==null?null:+x.free_over}]));
-  S.zone=Object.keys(ZONES)[0]||'';
   SET={wa:s.data.whatsapp,yape:s.data.yape_number,holder:s.data.yape_holder};
 }
 const api={
-  async createOrder(d){const {data,error}=await sb.rpc('create_order',{p_items:d.items.map(i=>({variant_id:i.vid,qty:i.q})),p_zone_id:d.zone,p_name:d.f.name.trim(),p_phone:d.f.phone.trim(),p_email:d.f.email||null,p_address:d.f.address.trim(),p_reference:d.f.ref||null});if(error)throw error;const r=data[0];return {id:r.order_id,code:r.order_code,token:r.access_token,total:+r.total}},
+  async createOrder(d){const f=d.f,{data,error}=await sb.rpc('create_order',{p_items:d.items.map(i=>({variant_id:i.vid,qty:i.q})),p_name:f.name.trim(),p_phone:f.phone.trim(),p_email:f.email||null,p_dni:f.dni.trim(),p_dept:f.dept,p_city:f.city.trim(),p_agency:f.agency.trim()});if(error)throw error;const r=data[0];return {id:r.order_id,code:r.order_code,token:r.access_token,total:+r.total}},
   async attachProof(o,file){const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=`${o.id}/${Date.now()}.${ext}`;const up=await sb.storage.from('payment-proofs').upload(path,file,{contentType:file.type});if(up.error)throw up.error;const {error}=await sb.rpc('attach_payment_proof',{p_token:o.token,p_file_path:path});if(error)throw error}
 };
 const S={cat:'all',sort:'rel',cart:[],zone:'',sel:null,form:{},av:'all',pr:'all'};
 const sub=()=>S.cart.reduce((a,i)=>a+i.p*i.q,0);
-const ship=()=>{const z=ZONES[S.zone];return z.free&&sub()>=z.free?0:z.c};
+const ship=()=>0;
 const art=p=>`<span class="art" ${p.img?'':'style="background:'+p.bg+'"'}>${p.img?`<img class="prod" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy">${p.img2?`<img class="prod alt" src="${esc(p.img2)}" alt="" loading="lazy">`:''}`:`<span aria-hidden="true">${p.e}</span>`}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}${p.s===0?'<span class="tag out">Agotado</span>':''}</span>`;
 
 const NAMES=()=>Object.fromEntries(CATS);
@@ -144,14 +141,14 @@ function home(){
   const heroHtml=S.cat==='all'?`<section class="hero" aria-label="Bienvenida"><div class="hero-copy"><span class="hero-pill">Pequeñas prendas, grandes recuerdos</span><h1>Suavidad, ternura y amor en cada detalle</h1><p>Ropa suave y cómoda para acompañar los primeros momentos de tu bebé, o para armar el regalo perfecto.</p><div class="hero-actions"><button class="hero-cta" data-act="scroll-cat">Ver colección ↓</button><a class="hero-wa" href="https://wa.me/${SET.wa}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div><div class="hero-art"><img src="assets/logo.png" alt="D’Baby Salva, pequeñas prendas, grandes recuerdos" width="230" height="230"></div></section>`:'';
   app.innerHTML=`${heroHtml}<h2 class="ttl" id="catalogo">${tt}</h2>
   <p class="crumb"><button class="link" data-act="cat" data-id="all">Inicio</button> › ${tt}</p>
-  <div class="tiles">${CATS.filter(c=>c[0]!=='all').map(([id,n])=>{const p=P.find(x=>x.c===id);return `<button class="tile" data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${p?art(p):'<span class="art"><img class="tile-logo" src="assets/bunny.png" alt="" aria-hidden="true"></span>'}<span>${esc(n)}</span></button>`}).join('')}</div>
+  <div class="tiles">${CATS.filter(c=>c[0]!=='all').map(([id,n])=>{const p=P.find(x=>x.c===id);return `<button class="tile" data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${CIMG[id]?`<span class="art"><img class="prod" src="${esc(CIMG[id])}" alt="" loading="lazy"></span>`:'<span class="art"><img class="tile-logo" src="assets/bunny.png" alt="" aria-hidden="true"></span>'}<span>${esc(n)}</span></button>`}).join('')}</div>
   <div class="filters"><select id="fav" aria-label="Disponibilidad">${opt('all',S.av,'Disponibilidad')}${opt('stock',S.av,'Solo en stock')}</select><select id="fpr" aria-label="Precio">${opt('all',S.pr,'Precio')}${opt('lt30',S.pr,'Hasta S/ 30')}${opt('mid',S.pr,'S/ 30 – S/ 60')}${opt('gt60',S.pr,'Más de S/ 60')}</select><select id="sort" aria-label="Ordenar">${opt('rel',S.sort,'Más relevantes')}${opt('asc',S.sort,'Precio: menor a mayor')}${opt('desc',S.sort,'Precio: mayor a menor')}</select><span class="cnt">Estás viendo ${l.length} de ${P.length} productos</span></div>
   <div class="grid">${l.map(card).join('')||'<p>No encontramos productos con esos filtros.</p>'}</div>`;
 }
 function closeMega(){const m=$('#mega');if(m&&!m.hidden){m.hidden=true;const t=document.querySelector('[data-act="mega"]');if(t)t.setAttribute('aria-expanded','false')}}
 function chrome(){
-  const fr=Object.values(ZONES).find(z=>z.free),cs=CATS.filter(c=>c[0]!=='all');
-  const it=['Pagas con Yape o Plin',fr?'Envío gratis en '+fr.n+' desde '+money(fr.free):'Envíos a todo el Perú','Suavidad, ternura y amor en cada detalle','Pedidos también por WhatsApp'];
+  const cs=CATS.filter(c=>c[0]!=='all');
+  const it=['Pagas con Yape o Plin','Envíos a todo el Perú por Shalom','Suavidad, ternura y amor en cada detalle','Pedidos también por WhatsApp'];
   const row=it.map(t=>`<span>✦ ${esc(t)}</span>`).join('');
   $('#mq').innerHTML=`<div class="mq-in">${row}${row}</div>`;
   $('#nav').innerHTML=`<button class="mgb" data-act="mega" aria-expanded="false" aria-controls="mega">Tienda ▾</button>`+cs.slice(0,5).map(([id,n])=>`<button data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${esc(n)}</button>`).join('');
@@ -174,36 +171,43 @@ function drawProduct(){
   <div class="row" style="border:0"><span class="lbl">Cantidad</span><div class="qty"><button data-act="sq" data-d="-1" aria-label="Menos">−</button><b>${q}</b><button data-act="sq" data-d="1" aria-label="Más">+</button></div></div>
   <button class="btn" data-act="add" ${!vr||vr.stock<1?'disabled':''}>${!vr?'No disponible en esta combinación':vr.stock<1?'Agotado':'Agregar al carrito'}</button>`);
 }
+const DEPTS=['Amazonas','Áncash','Apurímac','Arequipa','Ayacucho','Cajamarca','Callao','Cusco','Huancavelica','Huánuco','Ica','Junín','La Libertad','Lambayeque','Lima','Loreto','Madre de Dios','Moquegua','Pasco','Piura','Puno','San Martín','Tacna','Tumbes','Ucayali'];
 function cart(){
   if(!S.cart.length){show(`<h2>Tu carrito</h2><div class="empty-cart"><img src="assets/bunny.png" alt="" width="84" height="84"><p>Tu canastita aún está vacía. Mira las prendas y elige la talla ideal para tu bebé.</p></div><button class="btn" data-act="close">Ver prendas</button>`);return}
   show(`<h2>Tu carrito</h2>${S.cart.map((i,k)=>`<div class="row"><div><b>${i.n}</b><br><small>${i.sz} · ${i.col} · ${money(i.p)}</small></div><div class="qty"><button data-act="cq" data-k="${k}" data-d="-1" aria-label="Menos">−</button><b>${i.q}</b><button data-act="cq" data-k="${k}" data-d="1" aria-label="Más">+</button></div></div>`).join('')}
-  <label for="zone">Zona de envío</label><select class="f" id="zone">${Object.entries(ZONES).map(([k,z])=>`<option value="${k}" ${S.zone===k?'selected':''}>${z.n}</option>`).join('')}</select>
-  <div class="sum" style="margin:14px 0"><div><span>Subtotal</span><span>${money(sub())}</span></div><div><span>Envío</span><span>${ship()?money(ship()):'Gratis'}</span></div><div class="tot"><span>Total</span><span>${money(sub()+ship())}</span></div></div>
+  <div class="sum" style="margin:14px 0"><div><span>Subtotal</span><span>${money(sub())}</span></div><div><span>Envío por Shalom</span><span>Lo pagas al recoger</span></div><div class="tot"><span>Total a pagar ahora</span><span>${money(sub())}</span></div></div>
+  <p class="mu" style="font-size:.88rem;margin:0 0 12px">Enviamos con Shalom a la agencia que elijas. El costo del envío lo pagas tú en la agencia, cuando recojas tu pedido.</p>
   <button class="btn" data-act="checkout">Continuar</button>`);
 }
 function checkout(err=''){
   const f=S.form;
-  show(`<h2>Datos de entrega</h2><form id="f" novalidate>
-  <label>Nombre completo<input type="text" name="name" autocomplete="name" value="${esc(f.name||'')}"></label>
+  show(`<h2>Datos para el envío con Shalom</h2><p class="mu" style="margin:0">Quien recoge el pedido debe llevar su DNI a la agencia.</p><form id="f" novalidate>
+  <label>Nombre de quien recoge<input type="text" name="name" autocomplete="name" value="${esc(f.name||'')}"></label>
+  <label>DNI de quien recoge<input type="text" name="dni" inputmode="numeric" maxlength="11" value="${esc(f.dni||'')}"></label>
   <label>Celular<input type="tel" name="phone" autocomplete="tel" value="${esc(f.phone||'')}"></label>
   <label>Correo (opcional)<input type="email" name="email" autocomplete="email" value="${esc(f.email||'')}"></label>
-  <label>Dirección<input type="text" name="address" autocomplete="street-address" value="${esc(f.address||'')}"></label>
-  <label>Referencia (opcional)<input type="text" name="ref" value="${esc(f.ref||'')}"></label>
-  <p class="err" role="alert">${err}</p><button class="btn" type="submit">Hacer pedido · ${money(sub()+ship())}</button></form>`);
+  <label>Departamento<select class="f" name="dept"><option value="">Elige…</option>${DEPTS.map(d=>`<option ${f.dept===d?'selected':''}>${d}</option>`).join('')}</select></label>
+  <label>Ciudad o provincia<input type="text" name="city" value="${esc(f.city||'')}"></label>
+  <label>Agencia Shalom de destino<input type="text" name="agency" placeholder="Ej: Shalom Trujillo, Av. España" value="${esc(f.agency||'')}"></label>
+  <p class="mu" style="font-size:.85rem;margin:6px 0 0">Puedes buscar la agencia más cercana en shalom.com.pe</p>
+  <p class="err" role="alert">${err}</p><button class="btn" type="submit">Hacer pedido · ${money(sub())}</button></form>`);
 }
 async function placeOrder(fd){
-  S.form=Object.fromEntries(fd);
-  if(S.form.name.trim().length<3)return checkout('Escribe tu nombre completo.');
-  if(!/^[0-9+ ]{7,15}$/.test(S.form.phone.trim()))return checkout('Escribe un celular válido, solo números.');
-  if(S.form.address.trim().length<5)return checkout('Escribe tu dirección de entrega.');
-  let o;try{o=await api.createOrder({items:S.cart,zone:S.zone,f:S.form})}catch(er){return checkout(esc(er.message||'No pudimos crear el pedido. Intenta otra vez.'))}
-  S.order={...o,items:S.cart,name:S.form.name,done:false};S.cart=[];upd();pay();
+  S.form=Object.fromEntries(fd);const f=S.form;
+  if(f.name.trim().length<3)return checkout('Escribe el nombre de quien recoge.');
+  if(!/^[0-9]{8}([0-9]{3})?$/.test(f.dni.trim()))return checkout('El DNI debe tener 8 números.');
+  if(!/^[0-9+ ]{7,15}$/.test(f.phone.trim()))return checkout('Escribe un celular válido, solo números.');
+  if(!f.dept)return checkout('Elige el departamento.');
+  if(f.city.trim().length<2)return checkout('Escribe la ciudad o provincia.');
+  if(f.agency.trim().length<3)return checkout('Escribe la agencia Shalom de destino.');
+  let o;try{o=await api.createOrder({items:S.cart,f})}catch(er){return checkout(esc(er.message||'No pudimos crear el pedido. Intenta otra vez.'))}
+  S.order={...o,items:S.cart,name:f.name,done:false};S.cart=[];upd();pay();
 }
 function pay(){
   const o=S.order;
   if(o.done){show(`<h2>¡Gracias, ${esc(o.name.split(' ')[0])}!</h2><div class="ok">Recibimos tu comprobante del pedido ${o.code}.</div><p>Revisaremos tu pago y te avisaremos por WhatsApp cuando esté confirmado. Tu pedido está reservado.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${SET.wa}?text=${encodeURIComponent(`Hola, soy ${o.name}. Pedido ${o.code} por ${money(o.total)}. Ya envié mi comprobante.`)}">Avisar por WhatsApp</a>`);return}
   show(`<h2>Paga tu pedido ${o.code}</h2><div class="pay"><span>Yapea o Plinea exactamente</span><big>${money(o.total)}</big><div>Al número <b>${SET.yape}</b></div><div>A nombre de <b>${esc(SET.holder)}</b></div></div>
-  <p style="margin:6px 0">Reservamos tu pedido por 24 horas. Después de pagar, sube la captura.</p>
+  <p style="margin:6px 0">Reservamos tu pedido por 24 horas. Después de pagar, sube la captura.</p><p class="mu" style="font-size:.88rem;margin:0 0 6px">Este monto es solo por las prendas. El envío por Shalom lo pagas al recoger tu pedido en la agencia.</p>
   <label for="proof">Captura del pago</label><input id="proof" type="file" accept="image/*" style="margin:6px 0 12px;width:100%">
   <p class="err" id="perr" role="alert"></p><button class="btn" data-act="send">Enviar comprobante</button>`);
 }

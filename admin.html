@@ -104,11 +104,11 @@ async function boot(){
   shell();
 }
 function shell(){
-  const tb=[['orders','Pedidos','<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>'],['products','Productos','<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/>'],['settings','Ajustes','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>']];
+  const tb=[['orders','Pedidos','<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>'],['products','Productos','<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/>'],['categories','Categorías','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],['settings','Ajustes','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>']];
   R.innerHTML=`<header class="top"><span class="brand"><img src="assets/bunny.png" alt="" width="34" height="34" style="border-radius:10px;vertical-align:middle;margin-right:8px">D’Baby Salva</span><div><button class="ib" data-act="refresh">Actualizar</button><button class="ib" data-act="out">Salir</button></div></header><main id="v"></main><nav class="tabs" aria-label="Secciones">${tb.map(([k,n,ic])=>`<button data-act="tab" data-k="${k}" aria-pressed="${T===k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}${k==='orders'?'<i id="bg" hidden>0</i>':''}</button>`).join('')}</nav>`;
   go();badge();
 }
-function go(){({orders,products,settings})[T]()}
+function go(){({orders,products,categories,settings})[T]()}
 async function badge(){const r=await sb.from('orders').select('id',{count:'exact',head:true}).eq('status','comprobante_recibido');const b=$('#bg');if(b){b.textContent=r.count||0;b.hidden=!r.count}}
 
 /* ---------- PEDIDOS ---------- */
@@ -116,8 +116,8 @@ function stepHtml(o){const s=o.status;let h='',c='';
   if(s==='comprobante_recibido')h=`<p><b>Paso siguiente:</b> abre la captura y confirma que el monto es ${money(o.total)}.</p><input class="note" placeholder="Nota para el cliente (opcional)"><div class="rw wr" style="margin-top:10px"><button class="btn" data-act="appr">Aprobar pago</button><button class="btn ghost" data-act="rej">Rechazar captura</button></div>`;
   else if(s==='pendiente_pago')h=`<p>Esperando que el cliente pague. Si no paga, se cancela solo y el stock vuelve${o.expires_at?' ('+new Date(o.expires_at).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'})+')':''}.</p>`;
   else if(s==='pagado')h=`<p><b>Paso siguiente:</b> prepara el pedido.</p><button class="btn" data-act="st" data-v="preparando">Empezar a preparar</button>`;
-  else if(s==='preparando')h=`<p><b>Paso siguiente:</b> envíalo y anota la agencia o el seguimiento.</p><input class="trk" placeholder="Ej: Olva, guía 12345" value="${esc(o.tracking_info||'')}"><button class="btn" style="margin-top:10px" data-act="ship">Marcar como enviado</button>`;
-  else if(s==='enviado')h=`<p>${o.tracking_info?'Seguimiento: <b>'+esc(o.tracking_info)+'</b>. ':''}Cuando el cliente lo reciba:</p><button class="btn" data-act="st" data-v="entregado">Marcar como entregado</button>`;
+  else if(s==='preparando')h=`<p><b>Paso siguiente:</b> llévalo a Shalom y anota los datos del envío.</p><label style="margin-top:0">N.º de orden Shalom<input class="tk1" inputmode="numeric"></label><label>Clave de 4 dígitos<input class="tk2" inputmode="numeric" maxlength="4"></label><button class="btn" style="margin-top:12px" data-act="ship">Marcar como enviado</button>`;
+  else if(s==='enviado')h=`<p>${o.tracking_info?'<b>'+esc(o.tracking_info)+'</b><br>':''}Avísale al cliente para que lo recoja:</p><a class="btn s" style="display:inline-block;text-decoration:none;margin-bottom:10px" target="_blank" rel="noopener" href="https://wa.me/${wa(o.customer_phone)}?text=${encodeURIComponent('Hola '+o.customer_name+', tu pedido '+o.code+' ya fue enviado por Shalom a '+(o.dest_agency||'la agencia elegida')+'. '+(o.tracking_info||'')+'. Para recogerlo lleva tu DNI y dicta la clave. El costo del envío lo pagas en la agencia. ¡Gracias por tu compra en D’Baby Salva!')}">Avisar por WhatsApp</a><br><button class="btn" data-act="st" data-v="entregado">Marcar como entregado</button>`;
   else if(s==='cancelado')h=`<p class="mu">${esc(o.admin_note||'Pedido cancelado.')}</p>`;
   else h=`<p class="mu">Pedido completado.</p>`;
   if(!['entregado','cancelado'].includes(s))c=`<button class="btn danger s" style="margin-top:12px" data-act="cancel">Cancelar pedido</button>`;
@@ -125,9 +125,9 @@ function stepHtml(o){const s=o.status;let h='',c='';
 function oc(o){const [lb,cl]=STS[o.status],pf=[...o.payment_proofs].sort((a,b)=>a.created_at<b.created_at?1:-1)[0],msg=encodeURIComponent('Hola '+o.customer_name+', te escribimos de D’Baby Salva sobre tu pedido '+o.code+'.');
   return `<details class="card oc" data-id="${o.id}"><summary><div><b>${o.code}</b> · ${esc(o.customer_name)}<br><small class="mu">${ago(o.created_at)} · ${money(o.total)}</small></div><span class="bd ${cl}">${lb}</span></summary><div class="body">
   <p><b>Cliente</b><br>${esc(o.customer_name)} · ${esc(o.customer_phone)}<br><a href="https://wa.me/${wa(o.customer_phone)}?text=${msg}" target="_blank" rel="noopener">Escribirle por WhatsApp</a></p>
-  <p><b>Entrega</b><br>${esc(o.address)}${o.address_reference?' ('+esc(o.address_reference)+')':''}</p>
+  <p><b>Envío por Shalom</b> <span class="mu">(el cliente paga el flete al recoger)</span><br>Recoge: ${esc(o.customer_name)}${o.recipient_dni?' · DNI '+esc(o.recipient_dni):''}<br>Agencia: ${esc(o.dest_agency||o.address)}<br>${esc([o.dest_city,o.dest_department].filter(Boolean).join(', '))}</p>
   <ul>${o.order_items.map(i=>`<li>${i.quantity} × ${esc(i.product_name)} · ${esc(i.size)} · ${esc(i.color)}</li>`).join('')}</ul>
-  <p class="mu">Productos ${money(o.subtotal)} · Envío ${money(o.shipping_cost)}<br><b style="color:var(--tx)">Total ${money(o.total)}</b></p>
+  <p class="mu"><b style="color:var(--tx)">Total pagado ${money(o.total)}</b> (solo prendas)</p>
   ${pf?`<button class="btn ghost s" data-act="proof" data-path="${esc(pf.file_path)}">Ver captura del pago</button><div class="pf"></div>`:''}${stepHtml(o)}</div></details>`}
 async function orders(fetch=true){
   const v=$('#v');
@@ -163,13 +163,15 @@ async function openProd(id){
 }
 
 /* ---------- AJUSTES ---------- */
-async function settings(){
-  const [s,z]=await Promise.all([ok(sb.from('store_settings').select('*').eq('id',1).single()),ok(sb.from('shipping_zones').select('*').order('name'))]);if(!s||!z)return;const d=s.data;
-  $('#v').innerHTML=`<h1>Ajustes</h1><form id="ss" class="card"><h2>Cómo te pagan</h2><p class="mu" style="margin:0">Esto es lo que el cliente ve al pagar.</p><div class="g2"><label>Número de Yape<input name="yape_number" value="${esc(d.yape_number)}"></label><label>Nombre como sale en Yape<input name="yape_holder" value="${esc(d.yape_holder)}"></label><label>Número de Plin<input name="plin_number" value="${esc(d.plin_number)}"></label></div><h2 style="margin-top:18px">Contacto y reservas</h2><div class="g2"><label>WhatsApp (con 51)<input name="whatsapp" value="${esc(d.whatsapp)}"></label><label>Horas para pagar el pedido<input name="reservation_hours" type="number" min="1" max="168" value="${d.reservation_hours}"></label></div><button class="btn full" style="margin-top:14px">Guardar ajustes</button></form>
-  <div class="card"><h2>Zonas de envío</h2><p class="mu" style="margin:0">Costo de envío y desde qué compra es gratis.</p>${z.data.map(x=>`<div class="vr" data-z="${x.id}" style="margin-top:10px"><b>${esc(x.name)}</b><div class="g2"><label>Costo S/<input name="cost" type="number" step="0.01" min="0" value="${x.cost}"></label><label>Gratis desde S/<input name="free_over" type="number" step="0.01" min="0" value="${x.free_over??''}" placeholder="Nunca"></label></div><label class="ck"><input name="active" type="checkbox" ${x.is_active?'checked':''}> Zona activa</label><button class="btn s" style="margin-top:10px" data-act="zsave">Guardar zona</button></div>`).join('')}
-  <form id="nz" class="vr" style="background:var(--sf);margin-top:12px"><b>Agregar zona</b><div class="g2"><label>Nombre<input name="n" required placeholder="Ej: Callao"></label><label>Costo S/<input name="c" type="number" step="0.01" min="0" required></label><label>Gratis desde S/<input name="f" type="number" step="0.01" min="0" placeholder="Nunca"></label></div><button class="btn s" style="margin-top:10px">Agregar zona</button></form></div>`;
+async function categories(){
+  const r=await ok(sb.from('categories').select('*').order('sort_order'));if(!r)return;CAT=r.data;
+  $('#v').innerHTML=`<div class="rw"><h1>Categorías</h1><button class="btn" data-act="newc">+ Nueva</button></div><p class="mu" style="margin-top:0">La foto se ve cuadrada en la tienda. Lo ideal: un bebé usando la prenda.</p>`+(r.data.map((c,i)=>`<article class="card" data-c="${c.id}"><div class="rw wr" style="align-items:flex-start;flex-wrap:nowrap;gap:14px"><span class="th" style="width:96px;flex:none">${c.image_url?`<img src="${esc(c.image_url)}" alt="">`:'🖼️'}</span><div style="flex:1;min-width:0"><label style="margin-top:0">Nombre<input class="cn" value="${esc(c.name)}"></label><label class="ck"><input type="checkbox" class="ca" ${c.is_active?'checked':''}> Visible en la tienda</label></div></div><div class="rw wr" style="margin-top:12px"><label class="btn ghost s" style="display:inline-block;margin:0;cursor:pointer">${c.image_url?'Cambiar foto':'Subir foto'}<input type="file" accept="image/*" hidden data-act="upcat"></label><button class="btn s" data-act="savec">Guardar</button><button class="btn ghost s" data-act="upc" aria-label="Subir de lugar" ${i?'':'disabled'}>↑</button><button class="btn ghost s" data-act="downc" aria-label="Bajar de lugar" ${i<r.data.length-1?'':'disabled'}>↓</button><button class="btn danger s" data-act="delc">Eliminar</button></div></article>`).join('')||`<div class="empty"><b>Aún no tienes categorías</b>Crea la primera, por ejemplo "Ropones".</div>`);
 }
-
+async function settings(){
+  const s=await ok(sb.from('store_settings').select('*').eq('id',1).single());if(!s)return;const d=s.data;
+  $('#v').innerHTML=`<h1>Ajustes</h1><form id="ss" class="card"><h2>Cómo te pagan</h2><p class="mu" style="margin:0">Esto es lo que el cliente ve al pagar.</p><div class="g2"><label>Número de Yape<input name="yape_number" value="${esc(d.yape_number)}"></label><label>Nombre como sale en Yape<input name="yape_holder" value="${esc(d.yape_holder)}"></label><label>Número de Plin<input name="plin_number" value="${esc(d.plin_number)}"></label></div><h2 style="margin-top:18px">Contacto y reservas</h2><div class="g2"><label>WhatsApp (con 51)<input name="whatsapp" value="${esc(d.whatsapp)}"></label><label>Horas para pagar el pedido<input name="reservation_hours" type="number" min="1" max="168" value="${d.reservation_hours}"></label></div><button class="btn full" style="margin-top:14px">Guardar ajustes</button></form>
+  <div class="card"><h2>Envíos por Shalom</h2><p class="mu" style="margin:0">Todos los pedidos salen por Shalom a la agencia que elige el cliente, y el cliente paga el flete al recoger. Por eso el total de la tienda es solo el precio de las prendas. Para cada pedido guardas el número de orden y la clave de 4 dígitos al marcarlo como enviado.</p></div>`;
+}
 /* ---------- EVENTOS ---------- */
 const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Math.random().toString(36).slice(2,5);
 const rd=el=>Object.fromEntries([...el.querySelectorAll('input')].map(i=>[i.name,i.type==='checkbox'?i.checked:i.value]));
@@ -185,7 +187,7 @@ document.addEventListener('click',async e=>{
   else if(a==='proof'){const r=await ok(sb.storage.from('payment-proofs').createSignedUrl(b.dataset.path,3600));if(r)card.querySelector('.pf').innerHTML=`<a href="${r.data.signedUrl}" target="_blank" rel="noopener"><img src="${r.data.signedUrl}" alt="Captura del pago"></a>`}
   else if(a==='appr'||a==='rej'){const note=card.querySelector('.note').value.trim()||null;if(a==='rej'&&!await ask('¿Rechazar la captura?','El pedido volverá a "Esperando pago" para que el cliente suba otra.','Sí, rechazar'))return;if(await ok(sb.rpc('review_payment',{p_order_id:id,p_approve:a==='appr',p_note:note}),a==='appr'?'Pago aprobado':'Captura rechazada'))afterOrder()}
   else if(a==='st'){if(await ok(sb.from('orders').update({status:b.dataset.v}).eq('id',id),'Estado actualizado'))afterOrder()}
-  else if(a==='ship'){if(await ok(sb.from('orders').update({status:'enviado',tracking_info:card.querySelector('.trk').value.trim()||null}).eq('id',id),'Pedido enviado'))afterOrder()}
+  else if(a==='ship'){if(await ok(sb.from('orders').update({status:'enviado',tracking_info:(()=>{const x=card.querySelector('.tk1').value.trim(),k=card.querySelector('.tk2').value.trim();return x||k?'Shalom · Orden '+(x||'—')+(k?' · Clave '+k:''):null})()}).eq('id',id),'Pedido enviado'))afterOrder()}
   else if(a==='cancel'){if(await ask('¿Cancelar este pedido?','Las prendas volverán a estar disponibles en la tienda.','Sí, cancelar')&&await ok(sb.from('orders').update({status:'cancelado'}).eq('id',id),'Pedido cancelado'))afterOrder()}
   else if(a==='newp')newProd();
   else if(a==='editp')openProd(b.dataset.id);
@@ -201,11 +203,16 @@ document.addEventListener('click',async e=>{
     if(!rows.length)return toast('Esas combinaciones ya existen.',1);
     if(await ok(sb.from('product_variants').insert(rows),rows.length+(rows.length===1?' combinación agregada':' combinaciones agregadas')))openProd(pid)}
   else if(a==='delp'){if(await ask('¿Eliminar este producto?','Se borran también sus fotos, tallas y colores. Los pedidos anteriores se conservan.','Sí, eliminar')&&await ok(sb.from('products').delete().eq('id',pid),'Producto eliminado')){dlg.close()}}
+  else if(a==='newc'){dlg.innerHTML=`<form class="sh" id="nc"><button type="button" class="x" data-act="close" aria-label="Cerrar">×</button><h2>Nueva categoría</h2><label>Nombre<input name="n" required placeholder="Ej: Ropones"></label><p class="mu">Después podrás subir su foto.</p><button class="btn full">Crear categoría</button></form>`;dlg.showModal()}
+  else if(a==='savec'){const c=b.closest('[data-c]');if(await ok(sb.from('categories').update({name:c.querySelector('.cn').value.trim(),is_active:c.querySelector('.ca').checked}).eq('id',c.dataset.c),'Categoría guardada'))categories()}
+  else if(a==='upc'||a==='downc'){const c=b.closest('[data-c]'),i=CAT.findIndex(x=>x.id===c.dataset.c),j=a==='upc'?i-1:i+1;if(!CAT[j])return;const arr=[...CAT];[arr[i],arr[j]]=[arr[j],arr[i]];const rs=await Promise.all(arr.map((x,k)=>sb.from('categories').update({sort_order:k+1}).eq('id',x.id)));const er=rs.find(r=>r.error);if(er)return toast(er.error.message,1);categories()}
+  else if(a==='delc'){const c=b.closest('[data-c]');if(await ask('¿Eliminar esta categoría?','Los productos que estén en ella quedarán sin categoría, pero no se borran.','Sí, eliminar')&&await ok(sb.from('categories').delete().eq('id',c.dataset.c),'Categoría eliminada'))categories()}
   else if(a==='zsave'){const v=rd(card);await ok(sb.from('shipping_zones').update({cost:+v.cost,free_over:v.free_over===''?null:+v.free_over,is_active:v.active}).eq('id',card.dataset.z),'Zona guardada')}
 });
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='sp'){$('#pw').type=t.checked?'text':'password'}
+  else if(t.dataset.act==='upcat'&&t.files[0]){const f=t.files[0],cid=t.closest('[data-c]').dataset.c,ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path='categories/'+cid+'-'+Date.now()+'.'+ext;toast('Subiendo foto…');const up=await ok(sb.storage.from('product-images').upload(path,f,{contentType:f.type}));if(!up)return;const url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;if(await ok(sb.from('categories').update({image_url:url}).eq('id',cid),'Foto de la categoría actualizada'))categories()}
   else if(t.dataset.act==='upimg'&&t.files.length){
     const pid=dlg.querySelector('.sh').dataset.id,fs=[...t.files],mx=await sb.from('product_images').select('sort_order').eq('product_id',pid).order('sort_order',{ascending:false}).limit(1);let n=(mx.data?.[0]?.sort_order??-1)+1,done=0;
     for(const f of fs){toast('Subiendo foto '+(done+1)+' de '+fs.length+'…');const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path=pid+'/'+Date.now()+'-'+done+'.'+ext;
@@ -217,6 +224,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){const q=e.target.val
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
   if(f.id==='lg'){const r=await sb.auth.signInWithPassword({email:d.e.trim().toLowerCase(),password:d.p});if(r.error){console.error(r.error);return login('No pudimos entrar: '+esc(r.error.message))}boot()}
+  else if(f.id==='nc'){const m=await sb.from('categories').select('sort_order').order('sort_order',{ascending:false}).limit(1);if(await ok(sb.from('categories').insert({name:d.n.trim(),slug:slug(d.n),sort_order:(m.data?.[0]?.sort_order||0)+1,is_active:true}),'Categoría creada')){dlg.close();categories()}}
   else if(f.id==='np'){const r=await ok(sb.from('products').insert({name:d.n.trim(),slug:slug(d.n),category_id:d.c,is_active:true}).select('id').single(),'Producto creado');if(r)openProd(r.data.id)}
   else if(f.id==='ss'){await ok(sb.from('store_settings').update({yape_number:d.yape_number.trim(),yape_holder:d.yape_holder.trim(),plin_number:d.plin_number.trim()||null,whatsapp:d.whatsapp.trim(),reservation_hours:parseInt(d.reservation_hours)||24}).eq('id',1),'Ajustes guardados')}
   else if(f.id==='nz'){if(await ok(sb.from('shipping_zones').insert({name:d.n.trim(),cost:+d.c,free_over:d.f===''?null:+d.f,is_active:true}),'Zona agregada'))settings()}
