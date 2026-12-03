@@ -121,20 +121,27 @@ function stepHtml(o){const s=o.status;let h='',c='';
   else if(s==='cancelado')h=`<p class="mu">${esc(o.admin_note||'Pedido cancelado.')}</p>`;
   else h=`<p class="mu">Pedido completado.</p>`;
   if(!['entregado','cancelado'].includes(s))c=`<button class="btn danger s" style="margin-top:12px" data-act="cancel">Cancelar pedido</button>`;
-  return `<div class="step">${h}</div>${c}`}
+  if(s==='cancelado')c=`<button class="btn danger s" style="margin-top:12px" data-act="delo">Eliminar pedido</button>`;return `<div class="step">${h}</div>${c}`}
 function oc(o){const [lb,cl]=STS[o.status],pf=[...o.payment_proofs].sort((a,b)=>a.created_at<b.created_at?1:-1)[0],msg=encodeURIComponent('Hola '+o.customer_name+', te escribimos de D’Baby Salva sobre tu pedido '+o.code+'.');
-  return `<details class="card oc" data-id="${o.id}"><summary><div><b>${o.code}</b> · ${esc(o.customer_name)}<br><small class="mu">${ago(o.created_at)} · ${money(o.total)}</small></div><span class="bd ${cl}">${lb}</span></summary><div class="body">
+  return `<details class="card oc" data-id="${o.id}" data-q="${esc((o.code+' '+o.customer_name+' '+o.customer_phone+' '+(o.recipient_dni||'')).toLowerCase())}"><summary><div><b>${o.code}</b> · ${esc(o.customer_name)}<br><small class="mu">${ago(o.created_at)} · ${money(o.total)} · ${o.order_items.reduce((n,i)=>n+i.quantity,0)} prendas</small></div><span class="bd ${cl}">${lb}</span></summary><div class="body">
   <p><b>Cliente</b><br>${esc(o.customer_name)} · ${esc(o.customer_phone)}<br><a href="https://wa.me/${wa(o.customer_phone)}?text=${msg}" target="_blank" rel="noopener">Escribirle por WhatsApp</a></p>
   <p><b>Envío por Shalom</b> <span class="mu">(el cliente paga el flete al recoger)</span><br>Recoge: ${esc(o.customer_name)}${o.recipient_dni?' · DNI '+esc(o.recipient_dni):''}<br>Agencia: ${esc(o.dest_agency||o.address)}<br>${esc([o.dest_city,o.dest_department].filter(Boolean).join(', '))}</p>
   <ul>${o.order_items.map(i=>`<li>${i.quantity} × ${esc(i.product_name)} · ${esc(i.size)} · ${esc(i.color)}</li>`).join('')}</ul>
   <p class="mu"><b style="color:var(--tx)">Total pagado ${money(o.total)}</b> (solo prendas)</p>
   ${pf?`<button class="btn ghost s" data-act="proof" data-path="${esc(pf.file_path)}">Ver captura del pago</button><div class="pf"></div>`:''}${stepHtml(o)}</div></details>`}
+async function delOrders(ids){
+  const paths=O.filter(o=>ids.includes(o.id)).flatMap(o=>o.payment_proofs.map(p=>p.file_path));
+  if(paths.length)await sb.storage.from('payment-proofs').remove(paths);
+  const r=await ok(sb.from('orders').delete().in('id',ids).eq('status','cancelado').select('id'));
+  if(!r)return;if(!r.data.length)return toast('No se pudo eliminar. Solo se eliminan pedidos cancelados.',1);
+  toast(r.data.length===1?'Pedido eliminado':r.data.length+' pedidos eliminados');await orders(true);badge();
+}
 async function orders(fetch=true){
   const v=$('#v');
   if(fetch){v.innerHTML='<p class="mu">Cargando pedidos…</p>';sb.rpc('expire_unpaid_orders');const r=await ok(sb.from('orders').select('*,order_items(*),payment_proofs(*)').order('created_at',{ascending:false}).limit(200));if(!r)return;O=r.data;if(OF===null)OF=O.some(o=>o.status==='comprobante_recibido')?'comprobante_recibido':'all'}
   const cnt=k=>k==='all'?O.length:O.filter(o=>o.status===k).length,l=OF==='all'?O:O.filter(o=>o.status===OF),rv=cnt('comprobante_recibido'),pp=cnt('pagado');
   v.innerHTML=`<h1>Pedidos</h1>${rv?`<div class="alert"><b>${rv}</b> ${rv===1?'pago espera':'pagos esperan'} tu revisión.</div>`:''}${pp?`<div class="alert"><b>${pp}</b> ${pp===1?'pedido listo':'pedidos listos'} para preparar.</div>`:''}
-  <div class="chips" role="group" aria-label="Filtrar pedidos">${FIL.map(([k,n])=>`<button class="chip" aria-pressed="${OF===k}" data-act="of" data-k="${k}">${n} <i>${cnt(k)}</i></button>`).join('')}</div>`+
+  <div class="chips" role="group" aria-label="Filtrar pedidos">${FIL.map(([k,n])=>`<button class="chip" aria-pressed="${OF===k}" data-act="of" data-k="${k}">${n} <i>${cnt(k)}</i></button>`).join('')}</div><input type="search" id="oq" placeholder="Buscar por código, nombre, celular o DNI…" aria-label="Buscar pedido" style="margin-bottom:12px">${OF==='cancelado'&&cnt('cancelado')?`<div class="rw" style="margin-bottom:10px"><span class="mu">${cnt('cancelado')} pedidos cancelados</span><button class="btn danger s" data-act="delall">Eliminar todos</button></div>`:''}`+
   (l.map(oc).join('')||`<div class="empty"><b>No hay pedidos aquí</b>${O.length?'Prueba con otro filtro.':'Cuando llegue el primer pedido de tu tienda, aparecerá aquí.'}</div>`);
 }
 
@@ -189,6 +196,8 @@ document.addEventListener('click',async e=>{
   else if(a==='st'){if(await ok(sb.from('orders').update({status:b.dataset.v}).eq('id',id),'Estado actualizado'))afterOrder()}
   else if(a==='ship'){if(await ok(sb.from('orders').update({status:'enviado',tracking_info:(()=>{const x=card.querySelector('.tk1').value.trim(),k=card.querySelector('.tk2').value.trim();return x||k?'Shalom · Orden '+(x||'—')+(k?' · Clave '+k:''):null})()}).eq('id',id),'Pedido enviado'))afterOrder()}
   else if(a==='cancel'){if(await ask('¿Cancelar este pedido?','Las prendas volverán a estar disponibles en la tienda.','Sí, cancelar')&&await ok(sb.from('orders').update({status:'cancelado'}).eq('id',id),'Pedido cancelado'))afterOrder()}
+  else if(a==='delo'){if(await ask('¿Eliminar este pedido?','Se borra para siempre, junto con su captura de pago. Solo se pueden eliminar pedidos cancelados.','Sí, eliminar'))delOrders([id])}
+  else if(a==='delall'){const ids=O.filter(o=>o.status==='cancelado').map(o=>o.id);if(ids.length&&await ask('¿Eliminar todos los cancelados?','Se borran '+ids.length+' pedidos para siempre, junto con sus capturas de pago.','Sí, eliminar todos'))delOrders(ids)}
   else if(a==='newp')newProd();
   else if(a==='editp')openProd(b.dataset.id);
   else if(a==='savep'){const r=await ok(sb.from('products').update({name:$('#pn').value.trim(),category_id:$('#pcat').value,description:$('#pds').value.trim()||null,is_active:$('#pa').checked,is_featured:$('#pf').checked}).eq('id',pid),'Datos guardados');if(r)openProd(pid)}
@@ -220,7 +229,8 @@ document.addEventListener('change',async e=>{
       const url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;if(!await ok(sb.from('product_images').insert({product_id:pid,url,sort_order:n++})))break;done++}
     if(done)toast(done+(done===1?' foto subida':' fotos subidas'));openProd(pid)}
 });
-document.addEventListener('input',e=>{if(e.target.id==='q'){const q=e.target.value.toLowerCase().trim();document.querySelectorAll('#pg .pcard').forEach(c=>c.hidden=!c.dataset.n.includes(q))}});
+document.addEventListener('input',e=>{if(e.target.id==='oq'){const q=e.target.value.toLowerCase().trim();document.querySelectorAll('.oc').forEach(c=>c.hidden=!c.dataset.q.includes(q))}
+  if(e.target.id==='q'){const q=e.target.value.toLowerCase().trim();document.querySelectorAll('#pg .pcard').forEach(c=>c.hidden=!c.dataset.n.includes(q))}});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
   if(f.id==='lg'){const r=await sb.auth.signInWithPassword({email:d.e.trim().toLowerCase(),password:d.p});if(r.error){console.error(r.error);return login('No pudimos entrar: '+esc(r.error.message))}boot()}
