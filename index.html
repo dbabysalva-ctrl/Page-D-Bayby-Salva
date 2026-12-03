@@ -87,7 +87,7 @@ input:focus,select:focus{outline:0;box-shadow:0 0 0 3px rgba(142,132,200,.25);bo
 .pay{background:var(--sf);border-radius:16px;padding:16px;margin:10px 0}.pay big{display:block;font-family:Fredoka,sans-serif;font-size:2rem;color:var(--pd)}
 .ok{background:#EAF6ED;color:#2f6b3e;border-radius:14px;padding:14px 16px;margin:8px 0;font-weight:600}
 .empty-cart{text-align:center;padding:6px 0 14px}.empty-cart img{border-radius:20px;margin-bottom:8px;box-shadow:0 8px 20px rgba(74,63,122,.14)}
-.wa{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;background:#25D366;display:grid;place-items:center;z-index:15;box-shadow:0 6px 18px rgba(0,0,0,.2);transition:transform .35s var(--ease)}.wa:active{transform:scale(.94)}
+.social-fabs{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:center;gap:10px}.wa,.tiktok-fab{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.2);transition:transform .18s var(--ease-out),box-shadow .18s ease}.wa{background:#25D366;color:#fff}.tiktok-fab{background:#25202F;color:#fff;border:1px solid rgba(255,255,255,.7)}.wa:active,.tiktok-fab:active{transform:scale(.96)}@media (hover:hover) and (pointer:fine){.wa:hover,.tiktok-fab:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(38,33,56,.24)}}@media (prefers-reduced-motion:reduce){.wa,.tiktok-fab{transition:none}}
 footer{background:var(--sf);text-align:center;color:var(--mu);font-size:.9rem;padding:34px 18px 90px;border-top:1px solid var(--bd)}.ft-logo{width:96px;height:96px;border-radius:24px;margin-bottom:8px;box-shadow:0 6px 16px rgba(74,63,122,.14)}
 .acctbtn{display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font-weight:600;color:var(--pd);margin-left:auto;margin-right:-10px;transition:transform .35s var(--ease),background .2s}.acctbtn:hover{background:var(--sf)}.acctbtn:active{transform:scale(.97);transition-duration:.1s}
 .bd{display:inline-block;border-radius:999px;padding:3px 11px;font-size:.78rem;font-weight:700;white-space:nowrap}.bd.info{background:var(--sf);color:var(--pd)}.bd.ok{background:#EAF6ED;color:#2f6b3e}.bd.warn{background:#FDF5E6;color:#8a5a12}.bd.err{background:#FDECEC;color:#A43F3F}
@@ -183,6 +183,35 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
 @media (max-width:520px){.tiles{grid-auto-columns:minmax(112px,41vw);gap:12px}.pc{padding:9px;border-radius:17px}.pc .art{border-radius:12px}.pc h3{font-size:.9rem}.pc .buy{padding:10px}}
 @media (pointer:coarse){input,textarea,select{font-size:16px}button,a{touch-action:manipulation}}
 @media (prefers-reduced-motion:reduce){.pc,.pc .buy,.opt,.qty button,.tile .art,.gth button{transition:none}}
+@media (max-width:820px){
+  .hero{width:calc(100% - 16px);max-width:560px;margin:18px auto 0;padding:20px 18px;gap:16px}
+  .hero-art img{width:clamp(112px,32vw,144px)}
+  .hero-pill{font-size:.72rem;padding:5px 11px}
+  .hero h1{font-size:clamp(1.65rem,5.8vw,2.1rem);max-width:18ch;margin-inline:auto}
+  .hero p{font-size:.98rem;max-width:36ch}
+  .hero-actions{width:100%;flex-direction:column;gap:10px}
+  .hero-actions .hero-cta,.hero-actions .hero-wa{width:min(100%,320px);min-height:50px;display:flex;justify-content:center;align-items:center}
+}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),300px));justify-content:center;column-gap:22px;row-gap:24px;padding-bottom:58px}
+.site-footer{position:relative;isolation:isolate;overflow:hidden;margin-top:4px;padding:58px 0 calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 4% 0%,rgba(196,228,119,.18),transparent 34%),radial-gradient(ellipse at 96% 0%,rgba(142,132,200,.17),transparent 38%),linear-gradient(145deg,#F2EFFA 0%,#FAF6EF 56%,#F4F6EA 100%);border-top:1px solid rgba(142,132,200,.2);color:var(--mu);text-align:left}
+.site-footer::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,rgba(196,228,119,.75),rgba(142,132,200,.55),rgba(196,228,119,.5));opacity:.65}
+.footer-grid{display:grid;grid-template-columns:1.05fr .8fr 1.15fr;align-items:start;gap:clamp(24px,5vw,72px)}
+.footer-brand .ft-logo{display:block;width:80px;height:80px;object-fit:cover;border-radius:22px;margin:0 0 14px;box-shadow:0 10px 26px rgba(74,63,122,.15)}
+.footer-grid h2{margin:0 0 10px;color:var(--pd);font-size:1.12rem}
+.footer-brand h2{font-size:1.3rem}
+.footer-grid p{max-width:34ch;margin:0;color:var(--mu);line-height:1.65}
+.footer-links nav{display:grid;gap:3px}
+.footer-links button{width:fit-content;padding:6px 0;border:0;background:none;color:var(--mu);font:inherit;text-align:left;text-underline-offset:4px;transition:color .16s ease,transform .16s var(--ease-out)}
+.footer-contact{padding:22px 24px;border:1px solid rgba(142,132,200,.2);border-radius:22px;background:rgba(255,255,255,.56);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 10px 28px rgba(74,63,122,.07)}
+.footer-kicker{display:block;margin-bottom:7px;color:var(--color-secondary-dark);font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.footer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}.footer-actions a{min-height:46px}.footer-wa{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:0;padding:12px 17px;border-radius:999px;background:linear-gradient(135deg,#9B90D7,#8E84C8);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 6px 16px rgba(74,63,122,.16);transition:transform .18s var(--ease-out),box-shadow .18s ease}
+.footer-tiktok{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 16px;border:1px solid rgba(142,132,200,.25);border-radius:999px;background:rgba(255,255,255,.66);color:var(--pd);font-weight:700;text-decoration:none;box-shadow:0 5px 14px rgba(74,63,122,.07);transition:transform .18s var(--ease-out),background .18s ease,border-color .18s ease}.footer-trust{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.footer-trust span{padding:5px 9px;border:1px solid rgba(142,132,200,.16);border-radius:999px;background:rgba(255,255,255,.5);font-size:.75rem}
+.footer-bottom{display:flex;justify-content:space-between;gap:16px;margin-top:38px;padding-top:16px;border-top:1px solid rgba(142,132,200,.18);font-size:.8rem}
+@media (hover:hover) and (pointer:fine){.footer-links button:hover{color:var(--pd);transform:translateX(3px)}.footer-wa:hover,.footer-tiktok:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(74,63,122,.2)}.footer-tiktok:hover{background:#fff;border-color:var(--pl)}}
+@media (max-width:760px){.footer-grid{grid-template-columns:1fr 1fr;gap:30px}.footer-brand{grid-column:1/-1;display:grid;grid-template-columns:72px 1fr;column-gap:16px;align-items:center}.footer-brand .ft-logo{grid-row:span 2;width:72px;height:72px;margin:0}.footer-brand h2{align-self:end;margin-bottom:3px}.footer-brand p{align-self:start}.footer-contact{grid-column:1/-1}}
+@media (max-width:520px){.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),300px));column-gap:14px;row-gap:18px}.site-footer{padding-top:42px}.footer-grid{grid-template-columns:1fr;gap:24px}.footer-brand{grid-column:auto}.footer-links,.footer-contact{grid-column:auto}.footer-bottom{flex-direction:column;gap:5px;margin-top:28px}.footer-contact{padding:18px}.footer-actions a{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.footer-links button,.footer-wa,.footer-tiktok{transition:none}}
 </style>
 </head>
 <body>
@@ -191,8 +220,30 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
 <button class="acctbtn" id="acct" data-act="acct" aria-label="Mi cuenta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Ingresar</span></button>
 <button class="cartbtn" data-act="cart" aria-label="Abrir carrito"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><b id="cnt">0</b></button></div><div id="mega" hidden></div></header>
 <main class="wrap" id="app"></main>
-<footer><img class="ft-logo" src="assets/logo.png" alt="D’Baby Salva" width="96" height="96"><br>Pequeñas prendas, grandes recuerdos<br>Pedidos y consultas por WhatsApp: +51 953 193 750</footer>
-<a class="wa" href="https://wa.me/51953193750" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></a>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img class="ft-logo" src="assets/logo.png" alt="D’Baby Salva" width="80" height="80">
+        <h2>D’Baby Salva</h2>
+        <p>Pequeñas prendas, grandes recuerdos.<br>Suavidad para acompañar sus primeros momentos.</p>
+      </div>
+      <div class="footer-links">
+        <h2>Explora la tienda</h2>
+        <nav id="footer-cats" aria-label="Categorías de la tienda"></nav>
+      </div>
+      <div class="footer-contact">
+        <span class="footer-kicker">Estamos para ayudarte</span>
+        <h2>¿Buscas algo especial?</h2>
+        <p>Te ayudamos con tallas, colores y detalles de tu pedido.</p>
+        <div class="footer-actions"><a class="footer-wa" id="footer-wa" href="https://wa.me/51953193750" target="_blank" rel="noopener">Escríbenos por WhatsApp <span aria-hidden="true">↗</span></a><a class="footer-tiktok" href="https://www.tiktok.com/@dbabysalva.co" target="_blank" rel="noopener noreferrer" aria-label="Síguenos en TikTok: @dbabysalva.co"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.9 2.9 0 0 1-2.9 2.9A2.9 2.9 0 0 1 6.57 15.7a2.9 2.9 0 0 1 2.9-2.9c.28 0 .55.04.81.12V9.4a6.3 6.3 0 0 0-.81-.05A6.35 6.35 0 1 0 15.82 15V8.6a8.18 8.18 0 0 0 4.79 1.54V6.7h-1.02Z"/></svg> Síguenos en TikTok</a></div>
+        <div class="footer-trust"><span>Envíos a todo el Perú por Shalom</span><span>Pagos con Yape o Plin</span></div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© <span id="footer-year">2026</span> D’Baby Salva</span><span>Hecho con cariño para los más pequeños</span></div>
+  </div>
+</footer>
+<div class="social-fabs"><a class="wa" id="wa-fab" href="https://wa.me/51953193750" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.58 0 .27 5.3.27 11.83c0 2.08.54 4.12 1.58 5.91L.17 24l6.43-1.68a11.8 11.8 0 0 0 5.5 1.36h.01c6.53 0 11.84-5.3 11.84-11.83 0-3.16-1.23-6.13-3.43-8.37ZM12.1 21.68c-1.72 0-3.4-.46-4.87-1.33l-.35-.2-3.82 1 .99-3.72-.23-.38a9.8 9.8 0 0 1-1.5-5.22c0-5.42 4.41-9.82 9.83-9.82 2.63 0 5.1 1.03 6.95 2.88a9.76 9.76 0 0 1 2.88 6.95c0 5.42-4.41 9.84-9.82 9.84zm5.39-7.37c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.18.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.68-2.08-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.38-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.5 1.7.64.72.23 1.37.2 1.88.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.08-.13-.27-.2-.57-.35z"/></svg></a><a class="tiktok-fab" href="https://www.tiktok.com/@dbabysalva.co" target="_blank" rel="noopener noreferrer" aria-label="Visitar TikTok"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.9 2.9 0 0 1-2.9 2.9A2.9 2.9 0 0 1 6.57 15.7a2.9 2.9 0 0 1 2.9-2.9c.28 0 .55.04.81.12V9.4a6.3 6.3 0 0 0-.81-.05A6.35 6.35 0 1 0 15.82 15V8.6a8.18 8.18 0 0 0 4.79 1.54V6.7h-1.02Z"/></svg></a></div>
 <dialog id="dlg"></dialog>
 <dialog id="zoom" aria-label="Foto ampliada"><button class="zbtn" data-act="zclose" aria-label="Cerrar foto"><img id="zimg" alt=""></button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -245,6 +296,10 @@ function chrome(){
   const row=it.map(t=>`<span>✦ ${esc(t)}</span>`).join('');
   $('#mq').innerHTML=`<div class="mq-in">${row}${row}</div>`;
   $('#nav').innerHTML=`<button class="mgb" data-act="mega" aria-expanded="false" aria-controls="mega">Tienda ▾</button>`+cs.slice(0,5).map(([id,n])=>`<button data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${esc(n)}</button>`).join('');
+  const fc=document.getElementById('footer-cats');
+  if(fc)fc.innerHTML=cs.map(([id,n])=>'<button data-act="cat" data-id="'+id+'">'+esc(n)+'</button>').join('');
+  const fw=document.getElementById('footer-wa');if(fw)fw.href='https://wa.me/'+SET.wa;
+  const fy=document.getElementById('footer-year');if(fy)fy.textContent=new Date().getFullYear();
   const cols=cs.map(([id,n])=>{const ps=P.filter(p=>p.c===id).slice(0,5);return ps.length?`<div><h3>${esc(n)}</h3>${ps.map(p=>`<button data-act="open" data-id="${p.id}">${esc(p.n)}</button>`).join('')}<button class="all" data-act="cat" data-id="${id}">Ver todo</button></div>`:''}).join('');
   const f=P.find(p=>p.tag)||P[0];
   $('#mega').innerHTML=`<div class="wrap mg"><div class="cols">${cols||'<p>Pronto tendremos prendas nuevas.</p>'}</div>${f?`<button class="feat" data-act="open" data-id="${f.id}">${art(f)}<b>Lo mejor para tu bebé</b><span>Comprar</span></button>`:''}</div>`;
