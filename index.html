@@ -392,6 +392,10 @@ button:disabled{cursor:not-allowed}
 
 /* Elimina huecos en el catálogo móvil y mantiene las fotos cuadradas. */
 @media (max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px){.pc .art{aspect-ratio:1/1;background:#fff}}
+@media (min-width:601px) and (hover:hover) and (pointer:fine){
+  .pc .art{background:#fff}
+  .pc .art img.prod{background:#fff}
+}
 @media (min-width:351px) and (max-width:600px), (min-width:351px) and (pointer:coarse) and (hover:none) and (max-width:1100px){
   .grid>.pc:last-child:nth-child(odd){grid-column:1/-1;width:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto);align-items:center;column-gap:14px;row-gap:8px;text-align:left;padding:10px}
   .grid>.pc:last-child:nth-child(odd) .art{grid-column:1;grid-row:1/6;aspect-ratio:1/1;align-self:center}
