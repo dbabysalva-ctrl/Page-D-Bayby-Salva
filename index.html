@@ -45,11 +45,11 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:co
 main{padding-bottom:20px}
 .hero{position:relative;margin-top:22px;border-radius:26px;padding:30px 34px;background:radial-gradient(ellipse at 7% 100%,rgba(196,228,119,.28),transparent 30%),radial-gradient(ellipse at 100% 0%,rgba(142,132,200,.14),transparent 32%),linear-gradient(110deg,#F5F1FB 0%,#FAF6EE 58%,#F8F4ED 100%);border:1px solid var(--bd);display:grid;grid-template-columns:1.3fr .7fr;align-items:center;gap:26px;overflow:hidden}
 .hero[hidden],.hero-carousel>.hero[hidden]{display:none!important}.hero-carousel{position:relative;touch-action:pan-y}
-.hero-promo-picture{position:absolute;inset:0;display:block;overflow:hidden}
+.hero-promo-picture{position:absolute;z-index:0;inset:0;display:block;overflow:hidden}
 .hero--promo{display:flex;align-items:center;aspect-ratio:16/9;max-height:660px;min-height:0;padding:clamp(28px,5vw,64px);background:#8E84C8}
 .hero-promo-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%}
-.hero--promo::before{content:"";position:absolute;z-index:0;inset:0;background:linear-gradient(90deg,rgba(88,70,156,.35) 0%,rgba(88,70,156,.22) 45%,transparent 68%);pointer-events:none}
-.hero--promo .hero-copy{width:48%;max-width:500px;flex:none;color:#fff;text-shadow:0 1px 12px rgba(48,35,87,.18)}
+.hero--promo::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,rgba(88,70,156,.42) 0%,rgba(88,70,156,.26) 45%,transparent 68%);pointer-events:none}
+.hero--promo .hero-copy{position:relative;z-index:2;width:48%;max-width:500px;flex:none;color:#fff;text-shadow:0 1px 12px rgba(48,35,87,.18)}
 .hero--promo .hero-pill{background:#fff;color:#584B96;text-shadow:none}.hero--promo h1{color:#fff;font-size:clamp(2rem,4.6vw,3.5rem);line-height:1.04;text-wrap:balance}
 .hero--promo p{color:rgba(255,255,255,.96);font-size:1.05rem;max-width:37ch}.hero--promo .hero-cta{background:#fff;color:#584B96}.hero--promo .hero-cta:hover{background:#F2EDFF}
 .hero--promo .hero-wa{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.2);color:#fff}
@@ -304,14 +304,18 @@ dialog[data-kind=product]{overscroll-behavior:contain}
   .hero-actions .hero-cta,.hero-actions .hero-wa{flex-basis:auto;width:100%;min-height:40px}
 }
 @media (max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px){
-  .hero.hero--promo{display:flex;grid-template-columns:none;grid-template-areas:none;align-items:flex-end;justify-content:flex-start;width:calc(100% - 20px);max-width:460px;min-height:490px;max-height:none;aspect-ratio:auto;margin:12px auto 0;padding:0;overflow:hidden;text-align:left}
+  .hero.hero--promo{display:flex;grid-template-columns:none;grid-template-areas:none;flex-direction:column;align-items:stretch;justify-content:flex-end;width:calc(100% - 20px);max-width:460px;height:clamp(560px,150vw,620px);min-height:0;max-height:none;aspect-ratio:auto;margin:12px auto 0;padding:0;overflow:hidden;text-align:left;background:linear-gradient(145deg,#F5F1FB 0%,#FFFFFF 100%)}
+  .hero.hero--promo::before{display:none}
+  .hero.hero--promo .hero-promo-picture{inset:0 0 auto;height:54%}
   .hero.hero--promo .hero-promo-image{object-position:78% center}
-  .hero.hero--promo .hero-copy{display:block;position:relative;grid-area:auto;width:100%;max-width:none;flex:0 0 100%;margin:0;padding:180px 18px 20px}
-  .hero.hero--promo .hero-pill{display:inline-block;grid-area:auto;justify-self:auto;margin:0 0 9px;padding:5px 10px;background:#fff;color:#584B96;font-size:.68rem;line-height:1.25}
-  .hero.hero--promo h1{grid-area:auto;align-self:auto;max-width:18ch;margin:0 0 9px;color:#fff;font-size:clamp(1.65rem,7vw,2.2rem);line-height:1.04;letter-spacing:-.025em}
-  .hero.hero--promo p{grid-area:auto;width:100%;max-width:38ch;margin:0 0 13px;color:rgba(255,255,255,.97);font-size:.92rem;line-height:1.42}
+  .hero.hero--promo .hero-copy{display:block;position:relative;z-index:2;grid-area:auto;width:100%;max-width:none;flex:none;margin-top:auto;padding:18px 18px 20px;background:linear-gradient(145deg,#F5F1FB 0%,#FFFFFF 100%);border-top:1px solid rgba(142,132,200,.18);color:var(--pd);text-shadow:none}
+  .hero.hero--promo .hero-pill{display:inline-block;grid-area:auto;justify-self:auto;margin:0 0 9px;padding:5px 10px;background:#E7F0C9;color:#4A3F7A;font-size:.68rem;line-height:1.25}
+  .hero.hero--promo h1{grid-area:auto;align-self:auto;max-width:18ch;margin:0 0 9px;color:#4A3F7A;font-size:clamp(1.65rem,7vw,2.2rem);line-height:1.04;letter-spacing:-.025em}
+  .hero.hero--promo p{grid-area:auto;width:100%;max-width:38ch;margin:0 0 13px;color:#5E5873;font-size:.92rem;line-height:1.42}
   .hero.hero--promo .hero-actions{grid-area:auto;display:flex;width:100%;flex-direction:row;justify-content:flex-start;gap:8px;margin:0}
   .hero.hero--promo .hero-actions .hero-cta,.hero.hero--promo .hero-actions .hero-wa{flex:1 1 0;width:auto;max-width:none;min-height:44px;padding:10px 12px;font-size:.78rem;line-height:1.2}
+  .hero.hero--promo .hero-actions .hero-cta{background:linear-gradient(135deg,#9B90D7,#8E84C8);color:#fff;box-shadow:0 5px 14px rgba(74,63,122,.17)}
+  .hero.hero--promo .hero-actions .hero-wa{background:#fff;color:#4A3F7A;border-color:rgba(142,132,200,.4)}
 }
 /* Catálogo móvil: dos productos visibles por fila sin alterar escritorio. */
 @media (max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px) {
