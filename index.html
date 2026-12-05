@@ -323,22 +323,22 @@ dialog[data-kind=product]{overscroll-behavior:contain}
   .hero-actions .hero-cta,.hero-actions .hero-wa{flex-basis:auto;width:100%;min-height:40px}
 }
 @media (max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px){
-  .hero.hero--promo,.hero.hero--welcome{display:flex;grid-template-columns:none;grid-template-areas:none;flex-direction:column;align-items:stretch;justify-content:flex-start;width:calc(100% - 20px);max-width:460px;height:auto;min-height:0;max-height:none;aspect-ratio:auto;margin:12px auto 0;padding:0;overflow:hidden;text-align:left;background:#8E84C8}
+  .hero.hero--promo,.hero.hero--welcome{display:flex;grid-template-columns:none;grid-template-areas:none;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:calc(100% - 20px);max-width:460px;height:auto;min-height:350px;max-height:none;aspect-ratio:auto;margin:12px auto 0;padding:0;overflow:hidden;text-align:left;background:#8E84C8}
   .hero.hero--welcome{background:#D7EB9A}
   .hero.hero--promo::before,.hero.hero--promo::after,.hero.hero--welcome::before,.hero.hero--welcome::after{display:none}
-  .hero.hero--promo .hero-promo-picture,.hero.hero--welcome .hero-welcome-picture{position:relative;inset:auto;display:block;flex:none;width:100%;height:auto;aspect-ratio:1280/543}
-  .hero.hero--welcome .hero-welcome-picture{aspect-ratio:1280/593}
-  .hero.hero--promo .hero-promo-image,.hero.hero--welcome .hero-welcome-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-  .hero.hero--promo .hero-copy,.hero.hero--welcome .hero-copy{display:block;position:relative;z-index:2;grid-area:auto;width:100%;max-width:none;flex:none;margin:0;padding:18px;background:linear-gradient(180deg,#8E84C8,#776BB4);border-top:0;color:#fff;text-shadow:none}
+  .hero.hero--promo .hero-promo-picture,.hero.hero--welcome .hero-welcome-picture{position:absolute;inset:0 0 auto;display:block;width:100%;height:auto;aspect-ratio:auto}
+  .hero.hero--promo .hero-promo-image,.hero.hero--welcome .hero-welcome-image{display:block;width:100%;height:auto;object-fit:contain;object-position:center}
+  .hero.hero--promo .hero-copy,.hero.hero--welcome .hero-copy{display:block;position:relative;z-index:2;grid-area:auto;width:52%;max-width:none;flex:none;margin:0;padding:12px 10px 18px;background:transparent;border-top:0;color:#fff;text-shadow:none}
+  .hero.hero--promo .hero-copy{color:#fff}
   .hero.hero--promo .hero-pill,.hero.hero--welcome .hero-pill{display:inline-block;grid-area:auto;justify-self:auto;margin:0 0 8px;padding:5px 10px;background:#E7F0C9;color:#4A3F7A;font-size:.68rem;line-height:1.25}
-  .hero.hero--promo h1,.hero.hero--welcome h1{grid-area:auto;align-self:auto;max-width:19ch;margin:0 0 8px;color:#4A3F7A;font-size:clamp(1.55rem,6.4vw,2rem);line-height:1.05;letter-spacing:-.025em}
-  .hero.hero--promo p,.hero.hero--welcome p{grid-area:auto;width:100%;max-width:38ch;margin:0 0 10px;color:#5E5873;font-size:.88rem;line-height:1.38}
-  .hero.hero--promo .hero-actions,.hero.hero--welcome .hero-actions{grid-area:auto;display:flex;width:100%;flex-direction:row;justify-content:flex-start;gap:8px;margin:0}
-  .hero.hero--promo .hero-actions .hero-cta,.hero.hero--promo .hero-actions .hero-wa,.hero.hero--welcome .hero-actions .hero-cta,.hero.hero--welcome .hero-actions .hero-wa{flex:1 1 0;width:auto;max-width:none;min-height:42px;padding:9px 10px;font-size:.76rem;line-height:1.15}
+  .hero.hero--promo h1,.hero.hero--welcome h1{grid-area:auto;align-self:auto;max-width:19ch;margin:0 0 7px;color:#4A3F7A;font-size:clamp(1.12rem,5.2vw,1.35rem);line-height:1.04;letter-spacing:-.025em}
+  .hero.hero--promo p,.hero.hero--welcome p{grid-area:auto;width:100%;max-width:none;margin:0 0 8px;color:#5E5873;font-size:.74rem;line-height:1.32}
+  .hero.hero--promo .hero-actions,.hero.hero--welcome .hero-actions{grid-area:auto;display:flex;width:100%;flex-direction:column;justify-content:flex-start;gap:6px;margin:0}
+  .hero.hero--promo .hero-actions .hero-cta,.hero.hero--promo .hero-actions .hero-wa,.hero.hero--welcome .hero-actions .hero-cta,.hero.hero--welcome .hero-actions .hero-wa{flex:0 0 auto;width:100%;max-width:none;min-height:36px;padding:7px 6px;font-size:.65rem;line-height:1.12}
   .hero.hero--promo .hero-actions .hero-cta,.hero.hero--welcome .hero-actions .hero-cta{background:linear-gradient(135deg,#9B90D7,#8E84C8);color:#fff;box-shadow:0 5px 14px rgba(74,63,122,.17)}
   .hero.hero--promo .hero-actions .hero-wa,.hero.hero--welcome .hero-actions .hero-wa{background:#fff;color:#4A3F7A;border-color:rgba(142,132,200,.4)}
-  .hero.hero--promo{height:auto;min-height:0;justify-content:flex-start;background:#8E84C8}
-  .hero.hero--welcome .hero-copy{background:linear-gradient(180deg,#D7EB9A,#F2F6DB);color:#4A3F7A}
+  .hero.hero--promo{height:auto;min-height:350px;justify-content:flex-start;background:#8E84C8}
+  .hero.hero--welcome .hero-copy{color:#4A3F7A;text-shadow:0 1px 5px rgba(255,255,255,.24)}
   .hero.hero--welcome .hero-pill{background:#fff;color:#4A3F7A}
   .hero.hero--welcome h1,.hero.hero--welcome p{color:#4A3F7A}
   .hero.hero--welcome .hero-actions .hero-cta{background:linear-gradient(135deg,#B7D748,#8DB52B);color:#263715}
