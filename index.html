@@ -292,6 +292,16 @@ dialog[data-kind=product]{overscroll-behavior:contain}
   .hero-actions{flex-direction:column}
   .hero-actions .hero-cta,.hero-actions .hero-wa{flex-basis:auto;width:100%;min-height:40px}
 }
+@media (max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px){
+  .hero.hero--promo{display:flex;grid-template-columns:none;grid-template-areas:none;align-items:flex-end;justify-content:flex-start;width:calc(100% - 20px);max-width:460px;min-height:490px;max-height:none;aspect-ratio:auto;margin:12px auto 0;padding:0;overflow:hidden;text-align:left}
+  .hero.hero--promo .hero-promo-image{object-position:78% center}
+  .hero.hero--promo .hero-copy{display:block;position:relative;grid-area:auto;width:100%;max-width:none;flex:0 0 100%;margin:0;padding:180px 18px 20px}
+  .hero.hero--promo .hero-pill{display:inline-block;grid-area:auto;justify-self:auto;margin:0 0 9px;padding:5px 10px;background:#fff;color:#584B96;font-size:.68rem;line-height:1.25}
+  .hero.hero--promo h1{grid-area:auto;align-self:auto;max-width:18ch;margin:0 0 9px;color:#fff;font-size:clamp(1.65rem,7vw,2.2rem);line-height:1.04;letter-spacing:-.025em}
+  .hero.hero--promo p{grid-area:auto;width:100%;max-width:38ch;margin:0 0 13px;color:rgba(255,255,255,.97);font-size:.92rem;line-height:1.42}
+  .hero.hero--promo .hero-actions{grid-area:auto;display:flex;width:100%;flex-direction:row;justify-content:flex-start;gap:8px;margin:0}
+  .hero.hero--promo .hero-actions .hero-cta,.hero.hero--promo .hero-actions .hero-wa{flex:1 1 0;width:auto;max-width:none;min-height:44px;padding:10px 12px;font-size:.78rem;line-height:1.2}
+}
 /* Catálogo móvil: dos productos visibles por fila sin alterar escritorio. */
 @media (max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px) {
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;gap:12px;padding-bottom:36px}
