@@ -44,6 +44,16 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:co
 .feat{width:220px;border:0;background:none;padding:0;text-align:left}.feat b{display:block;margin-top:8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}.feat>span:last-child{color:var(--pd);font-weight:700;text-decoration:underline}
 main{padding-bottom:20px}
 .hero{position:relative;margin-top:22px;border-radius:26px;padding:30px 34px;background:radial-gradient(ellipse at 7% 100%,rgba(196,228,119,.28),transparent 30%),radial-gradient(ellipse at 100% 0%,rgba(142,132,200,.14),transparent 32%),linear-gradient(110deg,#F5F1FB 0%,#FAF6EE 58%,#F8F4ED 100%);border:1px solid var(--bd);display:grid;grid-template-columns:1.3fr .7fr;align-items:center;gap:26px;overflow:hidden}
+.hero[hidden]{display:none}.hero-carousel{position:relative}
+.hero--promo{display:flex;align-items:center;aspect-ratio:16/9;max-height:660px;min-height:0;padding:clamp(28px,5vw,64px);background:#8E84C8}
+.hero-promo-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%}
+.hero--promo::before{content:"";position:absolute;z-index:0;inset:0;background:linear-gradient(90deg,rgba(88,70,156,.35) 0%,rgba(88,70,156,.22) 45%,transparent 68%);pointer-events:none}
+.hero--promo .hero-copy{max-width:min(48%,500px);color:#fff;text-shadow:0 1px 12px rgba(48,35,87,.18)}
+.hero--promo .hero-pill{background:#fff;color:#584B96;text-shadow:none}.hero--promo h1{color:#fff;font-size:clamp(2rem,4.6vw,3.5rem);line-height:1.04;text-wrap:balance}
+.hero--promo p{color:rgba(255,255,255,.96);font-size:1.05rem;max-width:37ch}.hero--promo .hero-cta{background:#fff;color:#584B96}.hero--promo .hero-cta:hover{background:#F2EDFF}
+.hero--promo .hero-wa{border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.2);color:#fff}
+.hero-controls{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 0 0}
+.hero-dot{width:10px;height:10px;padding:0;border:0;border-radius:99px;background:#C7C1DF;transition:width .2s var(--ease-out),background .2s ease}.hero-dot[aria-pressed="true"]{width:26px;background:var(--pd)}
 .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
 .hero::before{width:240px;height:240px;right:-60px;top:-70px;background:radial-gradient(circle,rgba(142,132,200,.2),transparent 70%)}
 .hero::after{width:190px;height:190px;left:-50px;bottom:-70px;background:radial-gradient(circle,rgba(196,228,119,.4),transparent 70%)}
@@ -122,9 +132,9 @@ footer{background:var(--sf);text-align:center;color:var(--mu);font-size:.9rem;pa
   .hero-wa{transition:transform .2s var(--ease-out),border-color .2s ease}
   .hero-wa:hover{transform:translateY(-2px)}
 }
-@media (prefers-reduced-motion:reduce){.hero{animation:none}}
+@media (prefers-reduced-motion:reduce){.hero{animation:none}.hero-dot{transition:none}}
 @media (max-width:520px){.acctbtn span{display:none}.acctbtn{padding:9px 11px}}
-@media (max-width:820px){#nav{display:none}.hd{justify-content:space-between}.cnt{margin-left:0;width:100%}.hero{grid-template-columns:1fr;text-align:center;padding:24px 20px;gap:18px}.hero p{margin-left:auto;margin-right:auto}.hero-actions{justify-content:center}.hero-art{order:-1}.hero-art img{width:150px}}
+@media (max-width:820px){#nav{display:none}.hd{justify-content:space-between}.cnt{margin-left:0;width:100%}.hero{grid-template-columns:1fr;text-align:center;padding:24px 20px;gap:18px}.hero p{margin-left:auto;margin-right:auto}.hero-actions{justify-content:center}.hero-art{order:-1}.hero-art img{width:150px}.hero--promo{min-height:430px;padding:34px 28px}.hero--promo .hero-promo-image{object-position:72% center}.hero--promo .hero-copy{max-width:min(52%,400px);margin-right:auto}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mq-in{animation:none}dialog[open],#mega{animation:none}*{transition:none!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header{background:rgba(250,247,253,.96)}}
 @media (prefers-reduced-transparency:reduce){header,body::before{background:#F7F4FB;-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -218,6 +228,13 @@ input[type=text]:focus,input[type=tel]:focus,input[type=email]:focus,input[type=
 @media (max-width:520px){.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),300px));column-gap:14px;row-gap:18px}.site-footer{padding-top:42px}.footer-grid{grid-template-columns:1fr;gap:24px}.footer-brand{grid-column:auto}.footer-links,.footer-contact{grid-column:auto}.footer-bottom{flex-direction:column;gap:5px;margin-top:28px}.footer-contact{padding:18px}.footer-actions a{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.footer-links button,.footer-wa,.footer-tiktok{transition:none}}
 @media (max-width:600px){
+  .hero--promo{width:calc(100% - 16px);min-height:460px;padding:0;align-items:flex-end;text-align:left;background:#8E84C8}
+  .hero-promo-image{object-position:78% 40%}
+  .hero--promo::before{background:linear-gradient(0deg,rgba(104,87,170,.98) 0%,rgba(112,94,180,.95) 36%,rgba(112,94,180,.18) 68%,transparent 100%)}
+  .hero--promo .hero-copy{display:block;max-width:100%;margin:0;z-index:1;padding:170px 20px 22px;text-shadow:none}
+  .hero--promo .hero-pill{font-size:.68rem;padding:5px 10px;margin:0 0 9px}.hero--promo h1{max-width:18ch;font-size:clamp(1.65rem,7vw,2.25rem);line-height:1.04;margin:0 0 9px}
+  .hero--promo p{max-width:38ch;margin:0 0 13px;font-size:.9rem;line-height:1.42}.hero--promo .hero-actions{justify-content:flex-start;flex-direction:row;gap:8px}
+  .hero--promo .hero-actions .hero-cta,.hero--promo .hero-actions .hero-wa{width:auto;min-height:44px;padding:10px 14px;font-size:.8rem}.hero--promo .hero-actions .hero-cta{flex:0 0 auto}.hero--promo .hero-actions .hero-wa{flex:1 1 auto}
   .hero{width:calc(100% - 16px);max-width:440px;margin:12px auto 0;padding:17px 16px;gap:12px;border-radius:22px}
   .hero-art img{width:clamp(96px,29vw,116px)}
   .hero-pill{font-size:.68rem;padding:5px 10px;margin-bottom:9px}
@@ -638,14 +655,21 @@ const card=(p,i)=>'<button class="pc" data-act="open" data-id="'+p.id+'">'+art(p
 function home(){
   let l=filt();if(S.sort==='asc')l=[...l].sort((a,b)=>a.p-b.p);if(S.sort==='desc')l=[...l].sort((a,b)=>b.p-a.p);
   const nm=NAMES()[S.cat]||'Todo',tt=S.cat==='all'?'Ropa para bebés':esc(nm),opt=(v,cur,t)=>`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`;
-  const heroHtml=S.cat==='all'?`<section class="hero" aria-label="Bienvenida"><div class="hero-copy"><span class="hero-pill">Pequeñas prendas, grandes recuerdos</span><h1>Suavidad, ternura y amor en cada detalle</h1><p>Ropa suave y cómoda para acompañar los primeros momentos de tu bebé, o para armar el regalo perfecto.</p><div class="hero-actions"><button class="hero-cta" data-act="scroll-cat">Ver colección ↓</button><a class="hero-wa" href="https://wa.me/${SET.wa}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div><div class="hero-art"><img src="assets/bebe-banner.webp" alt="Bebé sonriendo, vestido con un conjunto celeste suave" width="230" height="307" fetchpriority="high" decoding="async"></div></section>`:'';
+  const heroHtml=S.cat==='all'?`<div class="hero-carousel" aria-label="Banners destacados"><section class="hero hero--promo" id="hero-promo" aria-label="Regalos para tu beb&eacute;"><img class="hero-promo-image" src="assets/bebe-banner-regalo.png" alt="Beb&eacute; sonriente con un enterizo azul entre sus peluches y juguetes" width="1600" height="900" fetchpriority="high" decoding="async"><div class="hero-copy"><span class="hero-pill">Un regalo lleno de ternura</span><h1>Peque&ntilde;os momentos, grandes sonrisas</h1><p>Encuentra prendas suaves y detalles especiales para celebrar cada etapa de tu beb&eacute;.</p><div class="hero-actions"><button class="hero-cta" data-act="scroll-cat">Ver la colecci&oacute;n</button><a class="hero-wa" href="https://wa.me/${SET.wa}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div></section><section class="hero hero--welcome" id="hero-welcome" aria-label="Bienvenida" hidden><div class="hero-copy"><span class="hero-pill">Peque&ntilde;as prendas, grandes recuerdos</span><h1>Suavidad, ternura y amor en cada detalle</h1><p>Ropa suave y c&oacute;moda para acompa&ntilde;ar los primeros momentos de tu beb&eacute;, o para armar el regalo perfecto.</p><div class="hero-actions"><button class="hero-cta" data-act="scroll-cat">Ver colecci&oacute;n &#8595;</button><a class="hero-wa" href="https://wa.me/${SET.wa}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div><div class="hero-art"><img src="assets/bebe-banner.webp" alt="Beb&eacute; sonriendo, vestido con un conjunto celeste suave" width="230" height="307" loading="lazy" decoding="async"></div></section><div class="hero-controls" role="group" aria-label="Elegir banner"><button class="hero-dot" type="button" data-hero-slide="0" aria-label="Ver banner de regalos" aria-pressed="true"></button><button class="hero-dot" type="button" data-hero-slide="1" aria-label="Ver banner de bienvenida" aria-pressed="false"></button></div></div>`:'';
   app.innerHTML=`${heroHtml}<h2 class="ttl" id="catalogo">${tt}</h2>
   <p class="crumb"><button class="link" data-act="cat" data-id="all">Inicio</button> › ${tt}</p>
   <div class="tiles">${CATS.filter(c=>c[0]!=='all').map(([id,n])=>{const p=P.find(x=>x.c===id);return `<button class="tile" data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${CIMG[id]?`<span class="art"><img class="prod" src="${esc(CIMG[id])}" alt="" loading="lazy" decoding="async"></span>`:'<span class="art"><img class="tile-logo" src="assets/bunny.webp" alt="" aria-hidden="true"></span>'}<span>${esc(n)}</span></button>`}).join('')}</div>
   <div class="filters"><select id="fav" aria-label="Disponibilidad">${opt('all',S.av,'Disponibilidad')}${opt('stock',S.av,'Solo en stock')}</select><select id="fpr" aria-label="Precio">${opt('all',S.pr,'Precio')}${opt('lt30',S.pr,'Hasta S/ 30')}${opt('mid',S.pr,'S/ 30 – S/ 60')}${opt('gt60',S.pr,'Más de S/ 60')}</select><select id="sort" aria-label="Ordenar">${opt('rel',S.sort,'Más relevantes')}${opt('asc',S.sort,'Precio: menor a mayor')}${opt('desc',S.sort,'Precio: mayor a menor')}</select><span class="cnt">Estás viendo ${l.length} de ${P.length} productos</span></div>
   <div class="grid">${l.map(card).join('')||'<p>No encontramos productos con esos filtros.</p>'}</div>`;
   startMobileColorCycle();
+  startHeroCarousel();
   if(matchMedia('(hover:hover) and (pointer:fine)').matches)idle(()=>loadAlt(app));
+}
+function startHeroCarousel(){
+  const carousel=app.querySelector('.hero-carousel');if(!carousel)return;
+  const slides=[...carousel.querySelectorAll('.hero[id^="hero-"]')],dots=[...carousel.querySelectorAll('.hero-dot')];
+  const show=i=>{slides.forEach((s,n)=>{s.hidden=n!==i});dots.forEach((d,n)=>d.setAttribute('aria-pressed',String(n===i)))};
+  dots.forEach((d,i)=>d.addEventListener('click',()=>show(i)));
 }
 function startMobileColorCycle(){
   if(mobileColorTimer){clearInterval(mobileColorTimer);mobileColorTimer=null}
