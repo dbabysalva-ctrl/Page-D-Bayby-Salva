@@ -8,7 +8,11 @@
 <title>Panel · D’Baby Salva</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap"></noscript>
 <style>
 :root{--color-primary:#8E84C8;--color-primary-dark:#4A3F7A;--color-primary-light:#B8B0E2;--color-secondary:#C4E477;--color-secondary-dark:#5B7A18;--color-cream:#FAF5E6;--color-bg:#FDFCFF;--color-surface:#F6F4FB;--color-text:#262138;--color-text-muted:#5E5873;--color-border:#E3DEF0;--color-success:#4E8D5E;--color-warning:#C98A2E;--color-error:#C85A5A;
 --p:var(--color-primary);--pd:var(--color-primary-dark);--pl:var(--color-primary-light);--cr:var(--color-cream);--bg:var(--color-bg);--sf:var(--color-surface);--tx:var(--color-text);--mu:var(--color-text-muted);--bd:var(--color-border);--ease:cubic-bezier(.2,.9,.3,1);
@@ -180,7 +184,7 @@ button,[role="button"],.chip{-webkit-user-select:none;user-select:none;-webkit-t
 </head>
 <body>
 <div id="root"></div><dialog id="dlg"></dialog><dialog id="cf"></dialog><div id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="config.js"></script>
 <script>
 const sb=supabase.createClient(CONFIG.url,CONFIG.key);

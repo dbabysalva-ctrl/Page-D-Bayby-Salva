@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K48ZSZD7"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#FDFCFF">
@@ -17,7 +11,10 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<link rel="preload" as="image" href="assets/bebe-banner-regalo-mobile.webp" type="image/webp" media="(max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/bebe-banner-regalo.webp" type="image/webp" media="(min-width:1101px), (min-width:601px) and (pointer:fine), (min-width:601px) and (hover:hover)" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap"></noscript>
 <style>
 :root{--color-primary:#8E84C8;--color-primary-dark:#4A3F7A;--color-primary-light:#B8B0E2;--color-secondary:#C4E477;--color-secondary-dark:#5B7A18;--color-cream:#FAF5E6;--color-bg:#FDFCFF;--color-surface:#F6F4FB;--color-text:#262138;--color-text-muted:#5E5873;--color-border:#E3DEF0;--color-success:#4E8D5E;--color-error:#C85A5A;
 --p:var(--color-primary);--pd:var(--color-primary-dark);--pl:var(--color-primary-light);--s:var(--color-secondary);--cr:var(--color-cream);--bg:var(--color-bg);--sf:var(--color-surface);--tx:var(--color-text);--mu:var(--color-text-muted);--bd:var(--color-border);--er:var(--color-error);--ease:cubic-bezier(.2,.9,.3,1);
@@ -403,7 +400,7 @@ dialog[data-kind=product]{overscroll-behavior:contain}
 button,a,.pc,.tile{-webkit-tap-highlight-color:transparent}
 main{min-height:60vh}
 .bar:empty{min-height:35px}
-.sk-hero{height:190px;margin-top:14px;border-radius:22px;background:linear-gradient(110deg,#F1EEF9,#F8F4EC);border:1px solid var(--bd)}
+.sk-hero{animation:none}
 .sk-bar{height:34px;width:55%;border-radius:10px;margin:28px 0 16px;background:#EEEAF8}
 .sk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sk-card{aspect-ratio:4/6;border-radius:16px;background:#F3F0FA;border:1px solid var(--bd)}
@@ -653,14 +650,22 @@ button:disabled{cursor:not-allowed}
 @media (prefers-contrast:more){
   header.is-scrolled{background:#FBF9FE;border-bottom-color:var(--pd)}
 }
+@media (max-width:820px) and (pointer:coarse){
+  html header{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+  html header.is-scrolled{-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
+  html dialog[data-kind=product]{-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+  html .mobile-tabs{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+}
+@media (prefers-reduced-transparency:reduce){html header,html header.is-scrolled,html dialog[data-kind=product],html .mobile-tabs{-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
+<link rel="stylesheet" href="legal.css">
 </head>
 <body>
 <div class="bar" id="mq" aria-label="Avisos de la tienda"></div>
 <header><div class="wrap hd"><button class="logo" data-act="home"><img src="assets/bunny.webp" alt="" width="44" height="44"><span>D’Baby Salva</span></button><nav id="nav" aria-label="Categorías"></nav>
 <button class="acctbtn" id="acct" data-act="acct" aria-label="Mi cuenta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Ingresar</span></button>
 <button class="cartbtn" data-act="cart" aria-label="Abrir carrito"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><b id="cnt">0</b></button></div><div id="mega" hidden></div></header>
-<main class="wrap" id="app"><div class="sk" aria-hidden="true"><div class="sk-hero"></div><div class="sk-bar"></div><div class="sk-grid"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div></div></main>
+<main class="wrap" id="app"><div class="sk" aria-hidden="true"><div class="hero hero--promo sk-hero"><picture class="hero-promo-picture"><source media="(max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px)" srcset="assets/bebe-banner-regalo-mobile.webp" width="800" height="1102"><img class="hero-promo-image" src="assets/bebe-banner-regalo.webp" alt="" width="1280" height="543" fetchpriority="high" decoding="async"></picture></div><div class="sk-bar"></div><div class="sk-grid"><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div></div></div></main>
 <nav class="mobile-tabs" aria-label="Navegación rápida"><button class="mobile-tab" type="button" data-mobile-tab="home" aria-current="page" aria-label="Ir al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Inicio</span></button><button class="mobile-tab" type="button" data-mobile-tab="catalog" aria-label="Ir al catálogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Catálogo</span></button><button class="mobile-tab" type="button" data-mobile-tab="cart" data-act="cart" aria-label="Abrir canasta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Canasta <b id="mobile-count">0</b></span></button><a class="mobile-tab" id="mobile-visit" data-mobile-tab="visit" href="#visitanos" aria-label="Ir a la secci&oacute;n Vis&iacute;tanos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Vis&iacute;tanos</span></a></nav>
 <footer class="site-footer">
   <div class="wrap">
@@ -689,11 +694,11 @@ button:disabled{cursor:not-allowed}
         <p>Estamos en Ventanilla, Callao. Pasa a conocer nuestras prendas y elegir la talla ideal para tu bebé.</p>
         <a class="footer-map-link" href="https://maps.app.goo.gl/k7RvWGPLPhkTfodw9" target="_blank" rel="noopener noreferrer" aria-label="Cómo llegar a D’Baby Salva en Google Maps (se abre en una pestaña nueva)">Cómo llegar <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="footer-map-frame">
-        <iframe title="Mapa: ubicación de D’Baby Salva en Ventanilla" src="https://www.google.com/maps?q=D%27+Baby+Salva,+Ventanilla+07061&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <div class="footer-map-frame" data-consent-embed="maps" data-title="Mapa: ubicación de D’Baby Salva en Ventanilla" data-src="https://www.google.com/maps?q=D%27+Baby+Salva,+Ventanilla+07061&amp;output=embed">
+        <div class="consent-ph"><b>Mapa de Google</b><p>Para mostrarte el mapa, Google puede guardar cookies y recibir tu dirección IP. Tú decides.</p><button type="button" data-consent-map>Ver mapa aquí</button><a href="cookies.html" target="_blank" rel="noopener">Más información</a></div>
       </div>
     </section>
-    <div class="footer-bottom"><span>© <span id="footer-year">2026</span> D’Baby Salva</span><span>Hecho con cariño para los más pequeños</span></div>
+    <div class="footer-bottom"><span>© <span id="footer-year">2026</span> D’Baby Salva</span><nav class="footer-legal" aria-label="Información legal"><a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a><a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a><a href="cookies.html" target="_blank" rel="noopener">Cookies</a><button type="button" data-consent-open>Configurar cookies</button></nav><span>Hecho con cariño para los más pequeños</span></div>
   </div>
 </footer>
 <div class="social-fabs"><a class="wa" id="wa-fab" href="https://wa.me/51953193750" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.58 0 .27 5.3.27 11.83c0 2.08.54 4.12 1.58 5.91L.17 24l6.43-1.68a11.8 11.8 0 0 0 5.5 1.36h.01c6.53 0 11.84-5.3 11.84-11.83 0-3.16-1.23-6.13-3.43-8.37ZM12.1 21.68c-1.72 0-3.4-.46-4.87-1.33l-.35-.2-3.82 1 .99-3.72-.23-.38a9.8 9.8 0 0 1-1.5-5.22c0-5.42 4.41-9.82 9.83-9.82 2.63 0 5.1 1.03 6.95 2.88a9.76 9.76 0 0 1 2.88 6.95c0 5.42-4.41 9.84-9.82 9.84zm5.39-7.37c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.18.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.68-2.08-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.38-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.5 1.7.64.72.23 1.37.2 1.88.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.08-.13-.27-.2-.57-.35z"/></svg></a><a class="tiktok-fab" href="https://www.tiktok.com/@dbabysalva.co" target="_blank" rel="noopener noreferrer" aria-label="Visitar TikTok"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.9 2.9 0 0 1-2.9 2.9A2.9 2.9 0 0 1 6.57 15.7a2.9 2.9 0 0 1 2.9-2.9c.28 0 .55.04.81.12V9.4a6.3 6.3 0 0 0-.81-.05A6.35 6.35 0 1 0 15.82 15V8.6a8.18 8.18 0 0 0 4.79 1.54V6.7h-1.02Z"/></svg></a></div>
@@ -703,24 +708,31 @@ button:disabled{cursor:not-allowed}
 <script src="config.js"></script>
 <script>
 const SM=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
-let mobileColorTimer=null;
+let mobileColorTimer=null,mobileColorIO=null;
 const checkoutProgress=step=>{const labels=['Carrito','Envío','Pago'];return '<ol class="checkout-progress" aria-label="Paso '+step+' de 3">'+labels.map((label,i)=>{const n=i+1,cls=n<step?'done':n===step?'current':'',current=n===step?' aria-current="step"':'',number=n<step?'✓':n;return '<li class="'+cls+'"'+current+'><span class="step-number">'+number+'</span><span>'+label+'</span></li>'}).join('')+'</ol>'};
 const money=n=>'S/ '+Number(n).toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s), dlg=$('#dlg'), app=$('#app');
+/* Imágenes redimensionadas por Supabase (plan Pro). Se activa con imgTransform:true en config.js */
+const IMGT=window.CONFIG&&CONFIG.imgTransform===true,SBO='/storage/v1/object/public/';
+const imgu=(u,w)=>(!IMGT||!u||u.indexOf(SBO)<0)?u:u.replace(SBO,'/storage/v1/render/image/public/')+(u.indexOf('?')<0?'?':'&')+'width='+w+'&quality=75';
+const imgset=(u,ws,sizes)=>(!IMGT||!u||u.indexOf(SBO)<0)?'':' srcset="'+ws.map(w=>esc(imgu(u,w))+' '+w+'w').join(', ')+'" sizes="'+sizes+'"';
 const sb=supabase.createClient(CONFIG.url,CONFIG.key);
 let CATS=[['all','Todo']],CIMG={},P=[],ZONES={},SET={wa:'51953193750',yape:'',holder:''};
 const EMO={ropones:'👑',ajuares:'🍼',bodys:'👶',enterizos:'🧸',complementos:'🎀'},BGS=['#e9e3fb','#fde8f0','#e4f1fb','#fff3d6'];
-async function load(){
+async function fetchData(){
   const [c,p,s]=await Promise.all([
     sb.from('categories').select('id,name,slug,image_url').eq('is_active',true).order('sort_order'),
     sb.from('products').select('id,name,description,is_featured,category_id,product_variants(id,size,color,color_hex,price,stock,is_active),product_images(url,sort_order)').eq('is_active',true).order('created_at',{ascending:false}),
-    sb.from('store_settings').select('*').eq('id',1).single()]);
+    sb.from('store_settings').select('whatsapp,yape_number,yape_holder').eq('id',1).single()]);
   const er=c.error||p.error||s.error;if(er)throw er;
-  CATS=[['all','Todo'],...c.data.map(x=>[x.slug,x.name])];CIMG=Object.fromEntries(c.data.filter(x=>x.image_url).map(x=>[x.slug,x.image_url]));
-  const slug=Object.fromEntries(c.data.map(x=>[x.id,x.slug]));
-  P=p.data.map((x,i)=>{const v=x.product_variants.filter(y=>y.is_active);return {id:x.id,n:x.name,c:slug[x.category_id]||'',e:EMO[slug[x.category_id]]||'🧸',bg:BGS[i%4],...(m=>({img:m[0],img2:m[1],imgs:m}))([...x.product_images].sort((a,b)=>a.sort_order-b.sort_order).map(i=>i.url)),tag:x.is_featured?'Destacado':'',vars:v,s:v.reduce((a,y)=>a+y.stock,0),p:v.length?Math.min(...v.map(y=>+y.price)):0,sz:[...new Set(v.map(y=>y.size))],col:[...new Map(v.map(y=>[y.color,y.color_hex||'#ddd'])).entries()]}}).filter(x=>x.vars.length);
-  SET={wa:s.data.whatsapp,yape:s.data.yape_number,holder:s.data.yape_holder};
+  return {c:c.data,p:p.data,s:s.data};
+}
+function applyData({c,p,s}){
+  CATS=[['all','Todo'],...c.map(x=>[x.slug,x.name])];CIMG=Object.fromEntries(c.filter(x=>x.image_url).map(x=>[x.slug,x.image_url]));
+  const slug=Object.fromEntries(c.map(x=>[x.id,x.slug]));
+  P=p.map((x,i)=>{const v=x.product_variants.filter(y=>y.is_active);return {id:x.id,n:x.name,c:slug[x.category_id]||'',e:EMO[slug[x.category_id]]||'🧸',bg:BGS[i%4],...(m=>({img:m[0],img2:m[1],imgs:m}))([...x.product_images].sort((a,b)=>a.sort_order-b.sort_order).map(i=>i.url)),tag:x.is_featured?'Destacado':'',vars:v,s:v.reduce((a,y)=>a+y.stock,0),p:v.length?Math.min(...v.map(y=>+y.price)):0,sz:[...new Set(v.map(y=>y.size))],col:[...new Map(v.map(y=>[y.color,y.color_hex||'#ddd'])).entries()]}}).filter(x=>x.vars.length);
+  SET={wa:s.whatsapp,yape:s.yape_number,holder:s.yape_holder};
 }
 const api={
   async createOrder(d){const f=d.f,{data,error}=await sb.rpc('create_order',{p_items:d.items.map(i=>({variant_id:i.vid,qty:i.q})),p_name:f.name.trim(),p_phone:f.phone.trim(),p_email:f.email||null,p_dni:f.dni.trim(),p_dept:f.dept,p_city:f.city.trim(),p_agency:f.agency.trim()});if(error)throw error;const r=data[0];return {id:r.order_id,code:r.order_code,token:r.access_token,total:+r.total}},
@@ -729,7 +741,7 @@ const api={
 const S={cat:'all',sort:'rel',cart:[],zone:'',sel:null,form:{},av:'all',pr:'all',sess:null,me:null,myo:[]};
 const sub=()=>S.cart.reduce((a,i)=>a+i.p*i.q,0);
 const ship=()=>0;
-const art=(p,pri=0)=>`<span class="art" ${p.img?'':'style="background:'+p.bg+'"'}>${p.img?`<img class="prod" src="${esc(p.img)}" alt="${esc(p.n)}" loading="${pri?'eager':'lazy'}" decoding="async"${pri===2?' fetchpriority="high"':''}>${p.img2?`<img class="prod alt" data-src="${esc(p.img2)}" alt="" decoding="async">`:''}`:`<span aria-hidden="true">${p.e}</span>`}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}${p.s===0?'<span class="tag out">Agotado</span>':''}</span>`;
+const art=(p,pri=0)=>`<span class="art" ${p.img?'':'style="background:'+p.bg+'"'}>${p.img?`<img class="prod" src="${esc(imgu(p.img,480))}"${imgset(p.img,[320,480,720],'(max-width:520px) 46vw, (max-width:900px) 30vw, 260px')} alt="${esc(p.n)}" loading="${pri?'eager':'lazy'}" decoding="async"${pri===2?' fetchpriority="high"':''}>${p.img2?`<img class="prod alt" data-src="${esc(imgu(p.img2,480))}" alt="" decoding="async">`:''}`:`<span aria-hidden="true">${p.e}</span>`}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}${p.s===0?'<span class="tag out">Agotado</span>':''}</span>`;
 const loadAlt=r=>{if(r&&r.querySelectorAll)r.querySelectorAll('img.alt[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})};
 const idle=window.requestIdleCallback?f=>requestIdleCallback(f):f=>setTimeout(f,800);
 ['pointerover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const c=e.target.closest&&e.target.closest('.pc,.feat');if(c)loadAlt(c)},{passive:true}));
@@ -743,12 +755,13 @@ function home(){
   const heroHtml=S.cat==='all'?`<div class="hero-carousel" aria-label="Banners destacados"><section class="hero hero--promo" id="hero-promo" aria-label="Regalos para tu beb&eacute;"><picture class="hero-promo-picture"><source media="(max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px)" srcset="assets/bebe-banner-regalo-mobile.webp" width="800" height="1102"><img class="hero-promo-image" src="assets/bebe-banner-regalo.webp" alt="Beb&eacute; sonriente entre sus peluches y juguetes" width="1280" height="543" fetchpriority="high" decoding="async"></picture><div class="hero-copy"><span class="hero-pill">Un regalo lleno de ternura</span><h1>Peque&ntilde;os momentos, grandes sonrisas</h1><p>Encuentra prendas suaves y detalles especiales para celebrar cada etapa de tu beb&eacute;.</p><div class="hero-actions"><button class="hero-cta" data-act="scroll-cat">Ver la colecci&oacute;n</button><a class="hero-wa" href="https://wa.me/${SET.wa}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div></section><section class="hero hero--welcome" id="hero-welcome" aria-label="Bienvenida" hidden><picture class="hero-welcome-picture"><source media="(max-width:600px), (pointer:coarse) and (hover:none) and (max-width:1100px)" srcset="assets/bebe-banner-bienvenida-mobile.webp" width="800" height="1102"><img class="hero-welcome-image" src="assets/bebe-banner.webp" alt="Bebé sonriente entre peluches, juguetes y detalles verdes" width="1280" height="593" loading="lazy" decoding="async"></picture><div class="hero-copy"><span class="hero-pill">Pequeñas prendas, grandes recuerdos</span><h1>Suavidad, ternura y amor en cada detalle</h1><p>Ropa suave y cómoda para acompañar los primeros momentos de tu bebé, o para armar el regalo perfecto.</p><div class="hero-actions"><button class="hero-cta" data-act="scroll-cat">Ver colección &#8595;</button><a class="hero-wa" href="https://wa.me/${SET.wa}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div></section><div class="hero-controls" role="group" aria-label="Elegir banner"><button class="hero-dot" type="button" data-hero-slide="0" aria-label="Ver banner de regalos" aria-pressed="true"></button><button class="hero-dot" type="button" data-hero-slide="1" aria-label="Ver banner de bienvenida" aria-pressed="false"></button></div></div>`:'';
   app.innerHTML=`${heroHtml}<h2 class="ttl" id="catalogo">${tt}</h2>
   <p class="crumb"><button class="link" data-act="cat" data-id="all">Inicio</button> › ${tt}</p>
-  <div class="tiles">${CATS.filter(c=>c[0]!=='all').map(([id,n])=>{const p=P.find(x=>x.c===id);return `<button class="tile" data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${CIMG[id]?`<span class="art"><img class="prod" src="${esc(CIMG[id])}" alt="" loading="lazy" decoding="async"></span>`:'<span class="art"><img class="tile-logo" src="assets/bunny.webp" alt="" aria-hidden="true"></span>'}<span>${esc(n)}</span></button>`}).join('')}</div>
+  <div class="tiles">${CATS.filter(c=>c[0]!=='all').map(([id,n])=>{const p=P.find(x=>x.c===id);return `<button class="tile" data-act="cat" data-id="${id}" aria-pressed="${S.cat===id}">${CIMG[id]?`<span class="art"><img class="prod" src="${esc(imgu(CIMG[id],240))}" alt="" loading="lazy" decoding="async"></span>`:'<span class="art"><img class="tile-logo" src="assets/bunny.webp" alt="" aria-hidden="true"></span>'}<span>${esc(n)}</span></button>`}).join('')}</div>
   <div class="filters"><select id="fav" aria-label="Disponibilidad">${opt('all',S.av,'Disponibilidad')}${opt('stock',S.av,'Solo en stock')}</select><select id="fpr" aria-label="Precio">${opt('all',S.pr,'Precio')}${opt('lt30',S.pr,'Hasta S/ 30')}${opt('mid',S.pr,'S/ 30 – S/ 60')}${opt('gt60',S.pr,'Más de S/ 60')}</select><select id="sort" aria-label="Ordenar">${opt('rel',S.sort,'Más relevantes')}${opt('asc',S.sort,'Precio: menor a mayor')}${opt('desc',S.sort,'Precio: mayor a menor')}</select><span class="cnt">Estás viendo ${l.length} de ${P.length} productos</span></div>
   <div class="grid">${l.map(card).join('')||'<p>No encontramos productos con esos filtros.</p>'}</div>`;
+  if(!home.did){home.did=1;app.querySelectorAll('.hero').forEach(h=>h.style.animation='none')}
   startMobileColorCycle();
   startHeroCarousel();
-  if(matchMedia('(hover:hover) and (pointer:fine)').matches)idle(()=>loadAlt(app));
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches)idle(()=>[...app.querySelectorAll('.pc')].slice(0,8).forEach(loadAlt));
 }
 function startHeroCarousel(){
   const carousel=app.querySelector('.hero-carousel');if(!carousel)return;
@@ -763,15 +776,18 @@ function startHeroCarousel(){
 }
 function startMobileColorCycle(){
   if(mobileColorTimer){clearInterval(mobileColorTimer);mobileColorTimer=null}
-  if(!matchMedia('(max-width:600px) and (pointer:coarse)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(mobileColorIO){mobileColorIO.disconnect();mobileColorIO=null}
+  if(!matchMedia('(max-width:600px) and (pointer:coarse)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches||!window.IntersectionObserver)return;
   const cards=[...app.querySelectorAll('.pc')].filter(c=>c.querySelector('.art .alt'));
   if(!cards.length)return;
+  const vis=new Set();
+  mobileColorIO=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)));
+  cards.forEach(c=>mobileColorIO.observe(c));
   mobileColorTimer=setInterval(()=>{
-    if(document.hidden)return;
-    cards.forEach(card=>{
+    if(document.hidden||document.querySelector('dialog[open]'))return;
+    vis.forEach(card=>{
       if(!card.isConnected||document.activeElement===card)return;
-      const r=card.getBoundingClientRect();
-      if(r.bottom>0&&r.top<innerHeight){loadAlt(card);card.classList.toggle('mobile-alt-visible')}
+      loadAlt(card);card.classList.toggle('mobile-alt-visible');
     });
   },2800);
 }
@@ -823,7 +839,7 @@ async function myOrders(){
 function upd(){const count=S.cart.reduce((a,i)=>a+i.q,0);$('#cnt').textContent=count;const mobile=$('#mobile-count');if(mobile)mobile.textContent=count}
 function show(h,kind="default"){dlg.dataset.kind=kind;dlg.innerHTML='<div class="sh"><button class="x" data-act="close" aria-label="Cerrar">×</button>'+h+'</div>';if(!dlg.open)dlg.showModal()}
 
-const gallery=p=>{const im=p.imgs||[];if(!im.length)return art(p);const i=Math.min(S.sel.i||0,im.length-1);return `<button class="gmain" data-act="zoom" aria-label="Ampliar foto"><img src="${esc(im[i])}" alt="${esc(p.n)}" decoding="async"><span class="gz">Toca para ampliar</span></button>${im.length>1?`<div class="gth">${im.map((u,k)=>`<button class="${k===i?'on':''}" data-act="gimg" data-k="${k}" aria-label="Ver foto ${k+1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:''}`};
+const gallery=p=>{const im=p.imgs||[];if(!im.length)return art(p);const i=Math.min(S.sel.i||0,im.length-1);return `<button class="gmain" data-act="zoom" aria-label="Ampliar foto"><img src="${esc(imgu(im[i],900))}" alt="${esc(p.n)}" decoding="async"><span class="gz">Toca para ampliar</span></button>${im.length>1?`<div class="gth">${im.map((u,k)=>`<button class="${k===i?'on':''}" data-act="gimg" data-k="${k}" aria-label="Ver foto ${k+1}"><img src="${esc(imgu(u,160))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:''}`};
 function product(id){
   const p=P.find(x=>x.id==id);S.sel={p,sz:p.sz[0],col:p.col[0][0],q:1,i:0};drawProduct();
 }
@@ -854,7 +870,7 @@ function checkout(err=''){
   <label>Ciudad o provincia<input type="text" name="city" value="${esc(f.city||'')}"></label>
   <label>Agencia Shalom de destino<input type="text" name="agency" placeholder="Ej: Shalom Trujillo, Av. España" value="${esc(f.agency||'')}"></label>
   <p class="mu" style="font-size:.85rem;margin:6px 0 0">Puedes buscar la agencia más cercana en shalom.com.pe</p>
-  ${S.me?`<p class="mu" style="font-size:.88rem;margin:8px 0 0">Comprando como <b>${esc(S.me.name)}</b>. Tu pedido quedará en «Mis pedidos».</p>`:`<label>Crea una clave para seguir tu pedido<input type="password" name="pw" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label><p class="mu" style="font-size:.85rem;margin:6px 0 0">Con tu celular y esta clave verás cómo va tu pedido. Es tu cuenta de D’Baby Salva.</p>`}<p class="err" role="alert">${err}</p><button class="btn" type="submit">Hacer pedido · ${money(sub())}</button></form>`);
+  ${S.me?`<p class="mu" style="font-size:.88rem;margin:8px 0 0">Comprando como <b>${esc(S.me.name)}</b>. Tu pedido quedará en «Mis pedidos».</p>`:`<label>Crea una clave para seguir tu pedido<input type="password" name="pw" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label><p class="mu" style="font-size:.85rem;margin:6px 0 0">Con tu celular y esta clave verás cómo va tu pedido. Es tu cuenta de D’Baby Salva.</p>`}<label class="consent-check"><input type="checkbox" name="terms" value="1" ${f.terms?'checked':''}><span>He leído y acepto los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>, y autorizo el uso de mis datos para gestionar y entregar mi pedido.</span></label><p class="err" role="alert">${err}</p><button class="btn" type="submit">Hacer pedido · ${money(sub())}</button></form>`);
 }
 async function placeOrder(fd){
   S.form=Object.fromEntries(fd);const f=S.form;
@@ -864,6 +880,7 @@ async function placeOrder(fd){
   if(!f.dept)return checkout('Elige el departamento.');
   if(f.city.trim().length<2)return checkout('Escribe la ciudad o provincia.');
   if(f.agency.trim().length<3)return checkout('Escribe la agencia Shalom de destino.');
+  if(!f.terms)return checkout('Para continuar, acepta los términos y la política de privacidad.');
   if(!S.me){
     if((f.pw||'').length<6)return checkout('La clave debe tener al menos 6 caracteres.');
     const r=await sb.rpc('customer_signup',{p_phone:f.phone,p_name:f.name.trim(),p_email:f.email||null,p_password:f.pw});
@@ -955,7 +972,7 @@ function cart(){
     return;
   }
   const items=S.cart.map((item,index)=>{
-    const product=P.find(entry=>entry.id==item.id),image=product&&product.img?'<img src="'+esc(product.img)+'" alt="" loading="lazy" decoding="async">':'<img src="assets/bunny.webp" alt="" width="72" height="72">';
+    const product=P.find(entry=>entry.id==item.id),image=product&&product.img?'<img src="'+esc(imgu(product.img,160))+'" alt="" loading="lazy" decoding="async">':'<img src="assets/bunny.webp" alt="" width="72" height="72">';
     return '<article class="cart-item"><div class="cart-item-thumb">'+image+'</div><div class="cart-item-info"><b>'+esc(item.n)+'</b><span class="cart-item-variant">Talla '+esc(item.sz)+' · '+esc(item.col)+'</span><strong>'+money(item.p)+'</strong><div class="cart-quantity"><button type="button" data-act="cq" data-k="'+index+'" data-d="-1" aria-label="Quitar una unidad de '+esc(item.n)+'">−</button><span aria-live="polite">'+item.q+'</span><button type="button" data-act="cq" data-k="'+index+'" data-d="1" aria-label="Agregar una unidad de '+esc(item.n)+'">+</button></div></div><button class="cart-remove" type="button" data-act="remove-cart" data-k="'+index+'">Quitar</button></article>';
   }).join('');
   const units=S.cart.reduce((total,item)=>total+item.q,0);
@@ -992,7 +1009,24 @@ document.addEventListener('focusout',e=>{
   if(control&&!control.contains(e.relatedTarget))closeFilterMenus();
 });
 
-load().then(()=>{S.sess=LS.get('dbs_sess');chrome();home();loadMe()}).catch(er=>{console.error(er);app.innerHTML='<p style="padding:40px 0">No pudimos cargar la tienda. Revisa tu conexión y recarga la página.<br><small>'+esc((er&&er.message)||er)+'</small></p>'});
+(()=>{
+  /* Caché local: pinta al instante con la última respuesta y refresca en segundo plano. */
+  const CK='dbs_cache_v1',fail=er=>{console.error(er);app.innerHTML='<p style="padding:40px 0">No pudimos cargar la tienda. Revisa tu conexión y recarga la página.<br><small>'+esc((er&&er.message)||er)+'</small></p>'};
+  let cached=null,first=true,stale=false;
+  try{const o=JSON.parse(LS.get(CK)||'null');if(o&&o.v===1&&Date.now()-o.t<6048e5&&o.d&&o.d.c&&o.d.p&&o.d.s)cached=o.d}catch(e){}
+  const boot=()=>{S.sess=LS.get('dbs_sess');chrome();home();loadMe()};
+  if(cached){try{applyData(cached);boot();first=false}catch(e){cached=null;first=true}}
+  document.addEventListener('close',()=>{if(stale){stale=false;chrome();home()}},true);
+  fetchData().then(d=>{
+    const same=cached&&JSON.stringify(cached)===JSON.stringify(d);
+    if(!same)applyData(d);
+    LS.set(CK,JSON.stringify({v:1,t:Date.now(),d}));
+    if(same)return;
+    if(first){first=false;boot()}
+    else if(document.querySelector('dialog[open]'))stale=true;
+    else{chrome();home()}
+  }).catch(er=>{if(first)fail(er);else console.warn('No se pudo refrescar el catálogo',er)});
+})();
 </script>
 <script>
 /* Móvil · Liquid Glass: header, aparición escalonada, destello al tocar, hoja arrastrable */
@@ -1125,5 +1159,6 @@ load().then(()=>{S.sess=LS.get('dbs_sess');chrome();home();loadMe()}).catch(er=>
   }
 })();
 </script>
+<script src="consent.js"></script>
 </body>
 </html>
