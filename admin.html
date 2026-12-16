@@ -186,6 +186,7 @@ button,[role="button"],.chip{-webkit-user-select:none;user-select:none;-webkit-t
 <div id="root"></div><dialog id="dlg"></dialog><dialog id="cf"></dialog><div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
 <script src="config.js"></script>
+<script src="erp.js"></script>
 <script>
 const sb=supabase.createClient(CONFIG.url,CONFIG.key);
 const $=s=>document.querySelector(s),R=$('#root'),dlg=$('#dlg');
@@ -226,10 +227,10 @@ async function boot(){
 }
 function shell(){
   const tb=[['orders','Pedidos','<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>'],['products','Productos','<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/>'],['categories','Categorías','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],['settings','Ajustes','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>']];
-  R.innerHTML=`<header class="top"><span class="brand"><img src="assets/bunny.webp" alt="" width="34" height="34" style="border-radius:10px;vertical-align:middle;margin-right:8px">D’Baby Salva</span><div><button class="ib" data-act="refresh">Actualizar</button><button class="ib" data-act="out">Salir</button></div></header><main id="v"></main><nav class="tabs" aria-label="Secciones">${tb.map(([k,n,ic])=>`<button data-act="tab" data-k="${k}" aria-pressed="${T===k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}${k==='orders'?'<i id="bg" hidden>0</i>':''}</button>`).join('')}</nav>`;
+  if(window.ERP_TABS)tb.push(...ERP_TABS);R.innerHTML=`<header class="top"><span class="brand"><img src="assets/bunny.webp" alt="" width="34" height="34" style="border-radius:10px;vertical-align:middle;margin-right:8px">D’Baby Salva</span><div><button class="ib" data-act="refresh">Actualizar</button><button class="ib" data-act="out">Salir</button></div></header><main id="v"></main><nav class="tabs" aria-label="Secciones">${tb.map(([k,n,ic])=>`<button data-act="tab" data-k="${k}" aria-pressed="${T===k}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${n}${k==='orders'?'<i id="bg" hidden>0</i>':''}</button>`).join('')}</nav>`;
   go();badge();
 }
-function go(){({orders,products,categories,settings})[T]()}
+function go(){({orders,products,categories,settings,...(window.ERP||{})})[T]()}
 async function badge(){const r=await sb.from('orders').select('id',{count:'exact',head:true}).eq('status','comprobante_recibido');const b=$('#bg');if(b){b.textContent=r.count||0;b.hidden=!r.count}}
 
 /* ---------- PEDIDOS ---------- */
