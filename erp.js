@@ -18,7 +18,7 @@ async function load(){
   sb.from('suppliers').select('*').order('name'),
   sb.from('purchases').select('*,suppliers(name),purchase_items(*)').order('created_at',{ascending:false}).limit(100),
   sb.from('ledger').select('*').order('entry_date',{ascending:false}).order('created_at',{ascending:false}).limit(1000),
-  sb.from('orders').select('id,code,total,status,created_at').in('status',['pagado','enviado','entregado']).order('created_at',{ascending:false}).limit(1000)]);
+  sb.from('orders').select('id,code,total,status,created_at').in('status',['pagado','preparando','enviado','entregado']).order('created_at',{ascending:false}).limit(1000)]);
  const bad=r.find(x=>x.error);if(bad)return bad.error;
  [E.V,E.S,E.P,E.L,E.W]=r.map(x=>x.data);E.V.sort((a,b)=>vn(a).localeCompare(vn(b)));return null;
 }
