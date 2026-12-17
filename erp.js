@@ -9,6 +9,7 @@ const today=()=>new Date().toLocaleDateString('sv');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')};
 const PAYS=['Efectivo','Yape','Plin','Tarjeta'];
 const lbl=c=>({'Venta manual':'Venta en el puesto','Venta web':'Venta en la página'}[c]||c);
+const chan=x=>x.s==='web'?'Venta en la página':(x.s==='venta'||x.c==='Venta manual'||x.c==='Venta web')?'Venta en el puesto':x.c;
 const sp=n=>{const a=String(n||'').split(' · '),l=a[a.length-1];return PAYS.includes(l)?[a.slice(0,-1).join(' · '),l]:[String(n||''),'']};
 const vn=v=>v?(v.products?.name||'Producto')+' · '+v.size+' · '+v.color:'(eliminado)';
 const css=document.createElement('style');
@@ -73,7 +74,7 @@ X.resumen=()=>{
   bd=[...Array(7)].map((_,i)=>ago(6-i)).map(d=>({d,...calc(a.filter(x=>x.d===d))})),mx=Math.max(1,...bd.map(x=>x.v)),
   low=E.V.filter(v=>v.stock<=v.min_stock),pend=E.P.filter(p=>p.status==='pendiente'),nocost=E.V.filter(v=>v.stock>0&&!(v.cost>0)).length,
   src={},gc={};
- e.filter(x=>x.k==='ingreso').forEach(x=>src[lbl(x.c)]=(src[lbl(x.c)]||0)+x.a);
+ e.filter(x=>x.k==='ingreso').forEach(x=>src[chan(x)]=(src[chan(x)]||0)+x.a);
  e.filter(x=>x.k==='gasto'&&x.c!==COMPRA).forEach(x=>gc[x.c]=(gc[x.c]||0)+x.a);
  const iv=sum(E.V,v=>v.stock*v.cost),hoyIng=a.some(x=>x.d===t&&x.k==='ingreso'),sem=a.some(x=>x.k==='gasto'&&x.c!==COMPRA&&x.d>=ago(6)),
   nx=!hoyIng?['Registra tu primera venta de hoy','Elige la prenda, cobra y el stock baja solo.','sec','ventas','Vender']:!sem?['Anota tus gastos de la semana','Pasajes, almuerzo, bolsas… así sabes lo que realmente te queda.','newm','gasto','Anotar gasto']:['¡Vas al día! 🎉','Revisa «Por reponer» abajo para no quedarte sin stock.'],
@@ -134,7 +135,7 @@ X.cuentas=()=>{
  (()=>{if(!e.length)return '<div class="card mu">Sin movimientos para mostrar. Toca <b>＋</b> para anotar uno.</div>';
  const g={};e.forEach(x=>(g[x.d]=g[x.d]||[]).push(x));
  return Object.keys(g).sort().reverse().map(d=>{const L=g[d],net=sum(L,x=>x.k==='gasto'?-x.a:x.a),lab=d===today()?'Hoy':d===ago(1)?'Ayer':new Date(d+'T12:00').toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'short'});
-  return `<div class="edh"><b>${lab}</b><span>${L.length} mov. · ${net<0?'−':''}${m(Math.abs(net))}</span></div>`+L.map(x=>{const out=x.k==='gasto',man=x.c==='Venta manual',[pr,py]=sp(x.n),ti=man?(pr||'Venta en el puesto'):lbl(x.c),sub=man?'Venta en el puesto'+(py?' · '+py:''):(x.n||(out?'Gasto':'Ingreso')),gan=x.k==='ingreso'&&(x.x>0||x.c.startsWith('Venta'));
+  return `<div class="edh"><b>${lab}</b><span>${L.length} mov. · ${net<0?'−':''}${m(Math.abs(net))}</span></div>`+L.map(x=>{const out=x.k==='gasto',man=x.c==='Venta manual',[pr,py]=sp(x.n),ti=man?(pr||'Venta en el puesto'):(x.s==='web'?'Pedido '+(x.n||'web'):lbl(x.c)),sub=man?'Venta en el puesto'+(py?' · '+py:''):(chan(x)!==x.c?chan(x)+(x.n&&x.s!=='web'?' · '+x.n:''):(x.n||(out?'Gasto':'Ingreso'))),gan=x.k==='ingreso'&&(x.x>0||x.c.startsWith('Venta'));
    return `<div class="card emr" data-e="mrow" data-id="${x.id||''}" data-s="${x.s}" data-sid="${x.sid||''}"><div class="emi ${out?'out':'in'}" aria-hidden="true">${out?'↓':'↑'}</div><div class="emt"><b>${h(ti)}</b><small>${h(sub)}${gan?' · gana '+m(x.a-x.x):''}</small></div><b style="color:${out?'#C85A5A':'#4E8D5E'}">${out?'−':'+'}${m(x.a)}</b></div>`}).join('')}).join('')})();
  $('#emes').onchange=ev=>{E.mes=ev.target.value;X.cuentas()};
 };
