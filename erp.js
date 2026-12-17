@@ -9,7 +9,7 @@ const today=()=>new Date().toLocaleDateString('sv');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')};
 const PAYS=['Efectivo','Yape','Plin','Tarjeta'];
 const lbl=c=>({'Venta manual':'Venta en el puesto','Venta web':'Venta en la página'}[c]||c);
-const chan=x=>x.s==='web'?'Venta en la página':(x.s==='venta'||x.c==='Venta manual'||x.c==='Venta web')?'Venta en el puesto':x.c;
+const chan=x=>x.s==='web'?'Venta en la página':((x.k==='ingreso'&&x.s!=='manual')||x.c==='Venta manual'||x.c==='Venta web')?'Venta en el puesto':x.c;
 const sp=n=>{const a=String(n||'').split(' · '),l=a[a.length-1];return PAYS.includes(l)?[a.slice(0,-1).join(' · '),l]:[String(n||''),'']};
 const vn=v=>v?(v.products?.name||'Producto')+' · '+v.size+' · '+v.color:'(eliminado)';
 const css=document.createElement('style');
@@ -90,7 +90,7 @@ X.resumen=()=>{
  `<h2>Últimos 7 días</h2><div class="card"><div class="ebar">${bd.map(x=>`<div class="ecol"><div class="ev2">${x.v?Math.round(x.v):''}</div><div class="ebp"><i style="height:${x.v/mx*100}px;background:#8E84C8"></i><i style="height:${Math.max(0,x.b)/mx*100}px;background:#9ec04a"></i></div>${new Date(x.d+'T12:00').toLocaleDateString('es-PE',{weekday:'short'})}</div>`).join('')}</div><div class="mu"><span style="color:#8E84C8">■</span> Ventas · <span style="color:#9ec04a">■</span> Ganancia bruta · S/ por día</div><p style="margin:8px 0 0">${ins}</p></div>`+
  `<h2>De dónde vienen las ventas</h2><div class="card">${bars(src)}</div><h2>En qué gastas</h2><div class="card">${bars(gc)}</div>`+
  (pend.length?`<div class="alert"><b>${pend.length}</b> pedido(s) a proveedores por recibir.</div>`:'')+
- `<h2>Por reponer (${low.length})</h2>`+(low.length?low.slice(0,8).map(v=>`<div class="card rw ev" data-e="inv" data-id="${v.id}"><span>${h(vn(v))}</span>${stag(v)}</div>`).join(''):'<div class="card mu">Todo en orden 🎉</div>');
+ `<h2>Por reponer (${low.length})</h2>`+(low.length?low.slice(0,8).map(v=>`<div class="card rw ev" data-e="inv" data-id="${v.id}"><span>${h(vn(v))}</span>${stag(v)}</div>`).join(''):'<div class="card mu">Todo en orden 🎉</div>')+'<p class="mu" style="text-align:center;font-size:.7rem;margin-top:18px">Versión 17-dic · c</p>';
 };
 
 X.ventas=()=>{
