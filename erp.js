@@ -26,7 +26,7 @@ async function load(){
  [E.V,E.S,E.P,E.L,E.W]=r.map(x=>x.data);E.V.sort((a,b)=>vn(a).localeCompare(vn(b)));return null;
 }
 const vcost=id=>E.V.find(v=>v.id===id)?.cost||0;
-const all=()=>[...E.L.map(l=>({d:l.entry_date,k:l.kind,c:l.category,a:+l.amount,x:+l.cost||0,n:l.note||'',s:l.source,id:l.id})),
+const all=()=>[...E.L.map(l=>({d:l.entry_date,k:l.kind,c:l.category,a:+l.amount,x:+l.cost||0,n:l.note||'',s:l.source,id:l.id,sid:l.source_id})),
  ...E.W.map(o=>({d:o.created_at.slice(0,10),k:'ingreso',c:'Venta web',a:+o.subtotal,x:sum(o.order_items||[],i=>i.quantity*vcost(i.variant_id)),n:o.code||'',s:'web'}))];
 const ent=f=>all().filter(x=>f(x.d)).sort((a,b)=>b.d.localeCompare(a.d));
 const calc=e=>{const i=e.filter(x=>x.k==='ingreso'),v=sum(i,x=>x.a),c=sum(i,x=>x.x),g=sum(e.filter(x=>x.k==='gasto'&&x.c!==COMPRA),x=>x.a);
@@ -93,7 +93,7 @@ X.cuentas=()=>{
   ms=[...new Set([E.mes,...all().map(x=>x.d.slice(0,7))])].sort().reverse();
  $('#es').innerHTML=`<div class="rw"><select id="emes" style="max-width:150px">${ms.map(x=>`<option${x===E.mes?' selected':''}>${x}</option>`).join('')}</select><button class="btn s" data-e="newm">+ Movimiento</button></div>
  <div class="ek" style="margin-top:12px"><div><small>Ventas</small><b>${m(k.v)}</b></div><div><small>Ganancia bruta</small><b>${m(k.b)}</b></div><div><small>Gastos del puesto</small><b>${m(k.g)}</b></div><div class="hi"><small>Ganancia neta</small><b>${m(k.n)}</b></div><div style="grid-column:1/-1"><small>Compras de mercadería del mes</small><b>${m(k.comp)}</b></div></div>
- <h2>Movimientos</h2>`+(e.map(x=>{const v=x.k==='ingreso'&&x.c.startsWith('Venta');return `<div class="card rw"><div><b>${h(x.c)}</b><div class="mu">${x.d}${x.n?' · '+h(x.n):''}</div></div><div style="text-align:right"><b style="color:${x.k==='gasto'?'#C85A5A':'#4E8D5E'}">${x.k==='gasto'?'−':'+'}${m(x.a)}</b>${v?`<div class="mu">Ganancia ${m(x.a-x.x)}</div>`:''}${x.s==='manual'?`<div><button class="ib" data-e="delm" data-id="${x.id}">Borrar</button></div>`:''}</div></div>`}).join('')||'<div class="card mu">Sin movimientos este mes.</div>');
+ <h2>Movimientos</h2>`+(e.map(x=>{const v=x.k==='ingreso'&&(x.x>0||x.c.startsWith('Venta'));return `<div class="card rw"><div><b>${h(x.c)}</b><div class="mu">${x.d}${x.n?' · '+h(x.n):''}</div></div><div style="text-align:right"><b style="color:${x.k==='gasto'?'#C85A5A':'#4E8D5E'}">${x.k==='gasto'?'−':'+'}${m(x.a)}</b>${v?`<div class="mu">Ganancia ${m(x.a-x.x)}</div>`:''}${x.s==='manual'?`<div><button class="ib" data-e="editm" data-id="${x.id}">Editar</button> <button class="ib" data-e="delm" data-id="${x.id}">Borrar</button></div>`:x.s==='venta'?`<div><button class="ib" data-e="void" data-id="${x.sid}">Anular</button></div>`:''}</div></div>`}).join('')||'<div class="card mu">Sin movimientos este mes.</div>');
  $('#emes').onchange=ev=>{E.mes=ev.target.value;X.cuentas()};
 };
 
@@ -138,6 +138,10 @@ const A={
   else{const a=+$('#ma').value,c=$('#mc').value.trim();if(!(a>0)||!c)return toast('Completa categoría y monto.',1);row={kind:k,category:c,amount:a,note:$('#mn').value.trim()||null}}
   row.entry_date=$('#md').value||today();
   if(await ok(sb.from('ledger').insert(row),'Guardado ✓')){dg.close();reload()}},
+ editm:b=>{const l=E.L.find(x=>x.id===b.dataset.id);open(`<h2>Editar movimiento</h2><label>Tipo<select id="ek"><option value="ingreso"${l.kind==='ingreso'?' selected':''}>Ingreso / venta</option><option value="gasto"${l.kind==='gasto'?' selected':''}>Gasto</option></select></label><label>Categoría o producto<input id="ec2" value="${h(l.category)}"></label><div class="e2"><label>Monto (S/)<input id="ea" type="number" step="0.01" min="0" inputmode="decimal" value="${l.amount}"></label><label>Me costó (S/)<input id="ex" type="number" step="0.01" min="0" inputmode="decimal" value="${l.cost||0}"></label></div><div class="mu">El costo solo cuenta en ventas, para calcular la ganancia.</div><label>Nota<input id="en" value="${h(l.note||'')}"></label><label>Fecha<input id="ed" type="date" value="${l.entry_date}"></label><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" data-e="savee" data-id="${l.id}">Guardar</button></div>`)},
+ savee:async b=>{const k=$('#ek').value,a=+$('#ea').value,c=$('#ec2').value.trim();if(!(a>0)||!c)return toast('Completa categoría y monto.',1);
+  if(await ok(sb.from('ledger').update({kind:k,category:c,amount:a,cost:k==='ingreso'?(+$('#ex').value||0):0,note:$('#en').value.trim()||null,entry_date:$('#ed').value||today()}).eq('id',b.dataset.id).eq('source','manual'),'Cambios guardados ✓')){dg.close();reload()}},
+ void:async b=>{if(await ask('¿Anular la venta?','Devuelve las prendas al stock y la quita de Cuentas.','Sí, anular')&&await ok(sb.rpc('erp_void_sale',{p_sale:b.dataset.id}),'Venta anulada'))reload()},
  delm:async b=>{if(await ask('¿Borrar el movimiento?','Solo se borran los que registraste a mano.','Sí, borrar')&&await ok(sb.from('ledger').delete().eq('id',b.dataset.id).eq('source','manual'),'Borrado'))reload()}
 };
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-e]');if(b&&(dg.contains(b)||$('#v')?.contains(b)))A[b.dataset.e]?.(b)});
