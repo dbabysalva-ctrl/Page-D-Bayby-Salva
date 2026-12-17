@@ -243,7 +243,7 @@ function stepHtml(o){const s=o.status;let h='',c='';
   else if(s==='cancelado')h=`<p class="mu">${esc(o.admin_note||'Pedido cancelado.')}</p>`;
   else h=`<p class="mu">Pedido completado.</p>`;
   if(!['entregado','cancelado'].includes(s))c=`<button class="btn danger s" style="margin-top:12px" data-act="cancel">Cancelar pedido</button>`;
-  if(s==='cancelado')c=`<button class="btn danger s" style="margin-top:12px" data-act="delo">Eliminar pedido</button>`;return `<div class="step">${h}</div>${c}`}
+  if(['cancelado','entregado'].includes(s))c=`<button class="btn danger s" style="margin-top:12px" data-act="delo">Eliminar pedido</button>`;return `<div class="step">${h}</div>${c}`}
 function oc(o){const [lb,cl]=STS[o.status],pf=[...o.payment_proofs].sort((a,b)=>a.created_at<b.created_at?1:-1)[0],msg=encodeURIComponent('Hola '+o.customer_name+', te escribimos de D’Baby Salva sobre tu pedido '+o.code+'.');
   return `<details class="card oc" data-status="${o.status}" data-id="${o.id}" data-q="${esc((o.code+' '+o.customer_name+' '+o.customer_phone+' '+(o.recipient_dni||'')).toLowerCase())}"><summary><div><b>${o.code}</b> · ${esc(o.customer_name)}<br><small class="mu">${ago(o.created_at)} · ${money(o.total)} · ${o.order_items.reduce((n,i)=>n+i.quantity,0)} prendas</small></div><span class="bd ${cl}">${lb}</span></summary><div class="body">
   <p><b>Cliente</b><br>${esc(o.customer_name)} · ${esc(o.customer_phone)}<br><a href="https://wa.me/${wa(o.customer_phone)}?text=${msg}" target="_blank" rel="noopener">Escribirle por WhatsApp</a></p>
@@ -254,9 +254,11 @@ function oc(o){const [lb,cl]=STS[o.status],pf=[...o.payment_proofs].sort((a,b)=>
 async function delOrders(ids){
   const paths=O.filter(o=>ids.includes(o.id)).flatMap(o=>o.payment_proofs.map(p=>p.file_path));
   if(paths.length)await sb.storage.from('payment-proofs').remove(paths);
-  const r=await ok(sb.from('orders').delete().in('id',ids).eq('status','cancelado').select('id'));
-  if(!r)return;if(!r.data.length)return toast('No se pudo eliminar. Solo se eliminan pedidos cancelados.',1);
-  toast(r.data.length===1?'Pedido eliminado':r.data.length+' pedidos eliminados');await orders(true);badge();
+  const ent=O.filter(o=>ids.includes(o.id)&&o.status==='entregado').map(o=>o.id),rest=ids.filter(i=>!ent.includes(i));let n=0;
+  for(const i of ent){if(await ok(sb.rpc('erp_delete_order',{p_id:i})))n++}
+  if(rest.length){const r=await ok(sb.from('orders').delete().in('id',rest).eq('status','cancelado').select('id'));if(!r)return;n+=r.data.length}
+  if(!n)return toast('No se pudo eliminar.',1);
+  toast(n===1?'Pedido eliminado':n+' pedidos eliminados');await orders(true);badge();
 }
 async function orders(fetch=true){
   const v=$('#v');
@@ -318,7 +320,7 @@ document.addEventListener('click',async e=>{
   else if(a==='st'){if(await ok(sb.from('orders').update({status:b.dataset.v}).eq('id',id),'Estado actualizado'))afterOrder()}
   else if(a==='ship'){if(await ok(sb.from('orders').update({status:'enviado',tracking_info:(()=>{const x=card.querySelector('.tk1').value.trim(),k=card.querySelector('.tk2').value.trim();return x||k?'Shalom · Orden '+(x||'—')+(k?' · Clave '+k:''):null})()}).eq('id',id),'Pedido enviado'))afterOrder()}
   else if(a==='cancel'){if(await ask('¿Cancelar este pedido?','Las prendas volverán a estar disponibles en la tienda.','Sí, cancelar')&&await ok(sb.from('orders').update({status:'cancelado'}).eq('id',id),'Pedido cancelado'))afterOrder()}
-  else if(a==='delo'){if(await ask('¿Eliminar este pedido?','Se borra para siempre, junto con su captura de pago. Solo se pueden eliminar pedidos cancelados.','Sí, eliminar'))delOrders([id])}
+  else if(a==='delo'){if(await ask('¿Eliminar este pedido?','Se borra para siempre, junto con su captura de pago. Solo se eliminan pedidos entregados o cancelados.','Sí, eliminar'))delOrders([id])}
   else if(a==='delall'){const ids=O.filter(o=>o.status==='cancelado').map(o=>o.id);if(ids.length&&await ask('¿Eliminar todos los cancelados?','Se borran '+ids.length+' pedidos para siempre, junto con sus capturas de pago.','Sí, eliminar todos'))delOrders(ids)}
   else if(a==='newp')newProd();
   else if(a==='editp')openProd(b.dataset.id);
