@@ -35,6 +35,8 @@ css3.textContent=`.efab{width:56px;height:56px;padding:0!important;justify-conte
 .edh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 6px;color:var(--mu);font-size:.85rem}.edh b{color:var(--pd);text-transform:capitalize;font-size:.95rem}
 .emr{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 12px;margin-bottom:6px;cursor:pointer}.emr .emi{width:36px;height:36px;font-size:1rem}.emt b{display:block;overflow:hidden;text-overflow:ellipsis}.emt b::first-letter{text-transform:uppercase}.emt small{color:var(--mu)}`;
 document.head.append(css3);
+const xl=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((res,rej)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=()=>res(window.XLSX);t.onerror=()=>rej(new Error('No cargó la librería de Excel'));document.head.append(t)});
+const pg=async mk=>{let o=[],i=0;for(;;){const{data,error}=await mk().range(i,i+999);if(error)throw error;o=o.concat(data);if(data.length<1000)return o;i+=1000}};
 const fab=document.createElement('button');fab.className='efab';fab.type='button';fab.dataset.e='newm';fab.setAttribute('aria-label','Registrar movimiento');fab.innerHTML='<span aria-hidden="true">＋</span>';fab.title='Registrar movimiento';document.body.append(fab);
 const dg=document.createElement('dialog');dg.id='edlg';document.body.append(dg);
 const open=x=>{dg.innerHTML='<div class="sh">'+x+'</div>';if(!dg.open)dg.showModal()};
@@ -46,9 +48,12 @@ async function load(){
   sb.from('suppliers').select('*').order('name'),
   sb.from('purchases').select('*,suppliers(name),purchase_items(*)').order('created_at',{ascending:false}).limit(100),
   sb.from('ledger').select('*').order('entry_date',{ascending:false}).order('created_at',{ascending:false}).limit(1000),
-  sb.from('orders').select('id,code,subtotal,total,status,created_at,order_items(variant_id,quantity)').in('status',['pagado','preparando','enviado','entregado']).order('created_at',{ascending:false}).limit(1000)]);
- const bad=r.find(x=>x.error);if(bad)return bad.error;
- [E.V,E.S,E.P,E.L,E.W]=r.map(x=>x.data);E.V.sort((a,b)=>vn(a).localeCompare(vn(b)));return null;
+  sb.from('orders').select('id,code,subtotal,total,status,created_at,order_items(variant_id,quantity)').in('status',['pagado','preparando','enviado','entregado']).order('created_at',{ascending:false}).limit(1000),
+  sb.from('store_settings').select('erp_closed_at').eq('id',1).maybeSingle()]);
+ const bad=r.slice(0,5).find(x=>x.error);if(bad)return bad.error;
+ E.cut=r[5].data?.erp_closed_at||null;
+ [E.V,E.S,E.P,E.L,E.W]=r.slice(0,5).map(x=>x.data);
+ if(E.cut)E.W=E.W.filter(o=>o.created_at>E.cut);E.V.sort((a,b)=>vn(a).localeCompare(vn(b)));return null;
 }
 const vcost=id=>E.V.find(v=>v.id===id)?.cost||0;
 const all=()=>[...E.L.map(l=>({d:l.entry_date,k:l.kind,c:l.category,a:+l.amount,x:+l.cost||0,n:l.note||'',s:l.source,id:l.id,sid:l.source_id})),
@@ -90,7 +95,7 @@ X.resumen=()=>{
  `<h2>Últimos 7 días</h2><div class="card"><div class="ebar">${bd.map(x=>`<div class="ecol"><div class="ev2">${x.v?Math.round(x.v):''}</div><div class="ebp"><i style="height:${x.v/mx*100}px;background:#8E84C8"></i><i style="height:${Math.max(0,x.b)/mx*100}px;background:#9ec04a"></i></div>${new Date(x.d+'T12:00').toLocaleDateString('es-PE',{weekday:'short'})}</div>`).join('')}</div><div class="mu"><span style="color:#8E84C8">■</span> Ventas · <span style="color:#9ec04a">■</span> Ganancia bruta · S/ por día</div><p style="margin:8px 0 0">${ins}</p></div>`+
  `<h2>De dónde vienen las ventas</h2><div class="card">${bars(src)}</div><h2>En qué gastas</h2><div class="card">${bars(gc)}</div>`+
  (pend.length?`<div class="alert"><b>${pend.length}</b> pedido(s) a proveedores por recibir.</div>`:'')+
- `<h2>Por reponer (${low.length})</h2>`+(low.length?low.slice(0,8).map(v=>`<div class="card rw ev" data-e="inv" data-id="${v.id}"><span>${h(vn(v))}</span>${stag(v)}</div>`).join(''):'<div class="card mu">Todo en orden 🎉</div>')+'<p class="mu" style="text-align:center;font-size:.7rem;margin-top:18px">Versión 17-dic · c</p>';
+ `<h2>Por reponer (${low.length})</h2>`+(low.length?low.slice(0,8).map(v=>`<div class="card rw ev" data-e="inv" data-id="${v.id}"><span>${h(vn(v))}</span>${stag(v)}</div>`).join(''):'<div class="card mu">Todo en orden 🎉</div>')+'<p class="mu" style="text-align:center;font-size:.7rem;margin-top:18px">Versión 17-dic · d</p>';
 };
 
 X.ventas=()=>{
@@ -138,7 +143,28 @@ X.cuentas=()=>{
   return `<div class="edh"><b>${lab}</b><span>${L.length} mov. · ${net<0?'−':''}${m(Math.abs(net))}</span></div>`+L.map(x=>{const out=x.k==='gasto',man=x.c==='Venta manual',[pr,py]=sp(x.n),ti=man?(pr||'Venta en el puesto'):(x.s==='web'?'Pedido '+(x.n||'web'):lbl(x.c)),sub=man?'Venta en el puesto'+(py?' · '+py:''):(chan(x)!==x.c?chan(x)+(x.n&&x.s!=='web'?' · '+x.n:''):(x.n||(out?'Gasto':'Ingreso'))),gan=x.k==='ingreso'&&(x.x>0||x.c.startsWith('Venta'));
    return `<div class="card emr" data-e="mrow" data-id="${x.id||''}" data-s="${x.s}" data-sid="${x.sid||''}"><div class="emi ${out?'out':'in'}" aria-hidden="true">${out?'↓':'↑'}</div><div class="emt"><b>${h(ti)}</b><small>${h(sub)}${gan?' · gana '+m(x.a-x.x):''}</small></div><b style="color:${out?'#C85A5A':'#4E8D5E'}">${out?'−':'+'}${m(x.a)}</b></div>`}).join('')}).join('')})();
  $('#emes').onchange=ev=>{E.mes=ev.target.value;X.cuentas()};
+ $('#es').insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:26px;border-color:#f0c9c9"><h2 style="margin:0 0 6px">🧹 Cerrar la semana</h2><p class="mu" style="margin:0 0 12px">Descarga todo en Excel y después borra tus ventas, gastos y compras para empezar de nuevo. Tus prendas y su stock se quedan igual.</p>${E.cut?`<p class="mu" style="font-size:.8rem;margin:0 0 12px">Último cierre: ${new Date(E.cut).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'short'})}</p>`:''}<button class="btn" style="width:100%;background:#C85A5A" data-e="closew">Exportar y empezar de nuevo</button></div>`);
 };
+
+async function exportXlsx(until){
+ const X0=await xl();
+ const[V,L,P,W]=await Promise.all([
+  pg(()=>sb.from('product_variants').select('id,size,color,price,stock,cost,min_stock,products(name)').order('id')),
+  pg(()=>sb.from('ledger').select('*').lte('created_at',until).order('created_at')),
+  pg(()=>sb.from('purchases').select('*,suppliers(name),purchase_items(*)').lte('created_at',until).order('created_at')),
+  pg(()=>{let q=sb.from('orders').select('id,code,subtotal,total,status,created_at,order_items(variant_id,quantity)').in('status',['pagado','preparando','enviado','entregado']).lte('created_at',until).order('created_at');return E.cut?q.gt('created_at',E.cut):q})]);
+ V.sort((a,b)=>vn(a).localeCompare(vn(b)));E.V=V;E.L=L;E.P=P;E.W=W;
+ const a=all().sort((x,y)=>x.d.localeCompare(y.d)),k=calc(a),desde=E.cut?E.cut.slice(0,10):(a[0]?.d||today());
+ const sh=(rows,w)=>{const ws=X0.utils.aoa_to_sheet(rows);ws['!cols']=w.map(c=>({wch:c}));return ws};
+ const wb=X0.utils.book_new();
+ X0.utils.book_append_sheet(wb,sh([['D’Baby Salva · Cierre de semana'],['Desde',desde],['Hasta',today()],[],['Vendiste',k.v],['Costo de prendas',k.c],['Ganancia bruta',k.b],['Gastos',k.g],['Ganancia neta',k.n],['Compras de mercadería (referencia)',k.comp]],[34,16]),'Resumen');
+ X0.utils.book_append_sheet(wb,sh([['Fecha','Tipo','Categoría','Canal','Detalle','Forma de pago','Monto','Costo','Ganancia']].concat(a.map(x=>{const[d,py]=sp(x.n);return[x.d,x.k==='gasto'?'Gasto':'Ingreso',x.c,chan(x),d,py,x.a,x.k==='ingreso'?x.x:'',x.k==='ingreso'?x.a-x.x:'']})),[12,10,24,22,32,14,12,12,12]),'Movimientos');
+ const cl=[['Fecha','Proveedor','Estado','Total','Detalle']];
+ P.forEach(p=>cl.push([p.created_at.slice(0,10),p.suppliers?.name||'',p.status,+p.total,(p.purchase_items||[]).map(i=>i.qty+' × '+vn(V.find(v=>v.id===i.variant_id))+' @ '+m(i.unit_cost)).join(' | ')]));
+ X0.utils.book_append_sheet(wb,sh(cl,[12,22,12,12,60]),'Compras');
+ X0.utils.book_append_sheet(wb,sh([['Prenda','Stock','Costo','Precio de venta','Stock mínimo']].concat(V.map(v=>[vn(v),v.stock,+v.cost||0,+v.price||0,v.min_stock])),[40,10,10,14,14]),'Stock actual');
+ X0.writeFile(wb,'DBabySalva-'+today()+'.xlsx');
+}
 
 function mform(){
  const k=E.mk,sel=(v,n)=>`<option value="${v}"${k===v?' selected':''}>${n}</option>`;
@@ -157,6 +183,15 @@ function pod(){
 const keepS=()=>{if(E.po&&$('#ps'))E.po.s=$('#ps').value};
 
 const A={
+ closew:()=>open(`<h2>Cerrar la semana</h2><p style="margin:0 0 8px">1. Se descarga un Excel con todo.<br>2. Se borran tus movimientos, ventas del puesto y compras ya recibidas.<br>3. El stock y los costos de tus prendas no cambian.</p><p class="mu" style="font-size:.85rem">Los pedidos a proveedores que aún no recibes se conservan.</p><label>Escribe <b>BORRAR</b> para confirmar<input id="cw" autocomplete="off" autocapitalize="characters"></label><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" style="background:#C85A5A" data-e="closew2">Descargar y borrar</button></div>`),
+ closew2:async b=>{
+  if($('#cw').value.trim().toUpperCase()!=='BORRAR')return toast('Escribe BORRAR para confirmar.',1);
+  b.disabled=true;b.textContent='Preparando…';
+  const until=new Date().toISOString();
+  try{await exportXlsx(until)}catch(e){b.disabled=false;b.textContent='Descargar y borrar';return toast('No se pudo crear el Excel, no se borró nada.',1)}
+  b.textContent='Borrando…';
+  const r=await ok(sb.rpc('erp_close_week',{p_until:until}),'Semana cerrada ✓ Todo en cero');
+  if(r){dg.close();E.mes=today().slice(0,7);reload()}else{b.disabled=false;b.textContent='Descargar y borrar'}},
  sec:b=>{E.sec=b.dataset.k;E.q='';E.f='todos';draw()},
  inf:b=>{E.f=b.dataset.k;X.inventario()},
  nocost:()=>{E.sec='inventario';E.f='nocost';E.q='';draw()},
