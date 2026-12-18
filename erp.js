@@ -35,6 +35,7 @@ css3.textContent=`.efab{width:56px;height:56px;padding:0!important;justify-conte
 .edh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 6px;color:var(--mu);font-size:.85rem}.edh b{color:var(--pd);text-transform:capitalize;font-size:.95rem}
 .emr{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 12px;margin-bottom:6px;cursor:pointer}.emr .emi{width:36px;height:36px;font-size:1rem}.emt b{display:block;overflow:hidden;text-overflow:ellipsis}.emt b::first-letter{text-transform:uppercase}.emt small{color:var(--mu)}`;
 document.head.append(css3);
+const css4=document.createElement('style');css4.textContent=`.emw{max-width:760px;margin:0 auto}.etag.el{background:#ECE9F7;color:#4A3F7A}.emr2{padding:0;margin-bottom:8px;overflow:hidden}.emh{display:grid;grid-template-columns:40px minmax(0,1fr) auto 32px;gap:10px;align-items:center;padding:12px;cursor:pointer}.emh .emi{width:40px;height:40px}.emt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.emt b::first-letter{text-transform:uppercase}.emt .etag{margin-top:4px;display:inline-block}.emt small{color:var(--mu)}.emamt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.emamt b{display:block}.ech{display:block;font-style:normal;color:var(--mu);line-height:.8;transition:transform .2s var(--ease-out,ease)}.emr2.open .ech{transform:rotate(180deg)}.emk{border:0;background:none;width:32px;height:32px;border-radius:50%;font-size:1.3rem;line-height:1;color:var(--mu);padding:0}.emk:active{background:var(--sf)}.emd{display:none;padding:2px 14px 12px 14px;border-top:1px dashed var(--bd)}.emr2.open .emd{display:block}.emd .rw{padding:5px 0;gap:12px}.emd .rw b{text-align:right}@media(min-width:760px){#eml{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}#eml>.edh,#eml>.card.mu{grid-column:1/-1}}`;document.head.append(css4);
 const xl=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((res,rej)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=()=>res(window.XLSX);t.onerror=()=>rej(new Error('No cargó la librería de Excel'));document.head.append(t)});
 const pg=async mk=>{let o=[],i=0;for(;;){const{data,error}=await mk().range(i,i+999);if(error)throw error;o=o.concat(data);if(data.length<1000)return o;i+=1000}};
 const fab=document.createElement('button');fab.className='efab';fab.type='button';fab.dataset.e='newm';fab.setAttribute('aria-label','Registrar movimiento');fab.innerHTML='<span aria-hidden="true">＋</span>';fab.title='Registrar movimiento';document.body.append(fab);
@@ -57,14 +58,14 @@ async function load(){
 }
 const vcost=id=>E.V.find(v=>v.id===id)?.cost||0;
 const all=()=>[...E.L.map(l=>({d:l.entry_date,k:l.kind,c:l.category,a:+l.amount,x:+l.cost||0,n:l.note||'',s:l.source,id:l.id,sid:l.source_id})),
- ...E.W.map(o=>({d:o.created_at.slice(0,10),k:'ingreso',c:'Venta web',a:+o.subtotal,x:sum(o.order_items||[],i=>i.quantity*vcost(i.variant_id)),n:o.code||'',s:'web'}))];
+ ...E.W.map(o=>({d:o.created_at.slice(0,10),k:'ingreso',c:'Venta web',a:+o.subtotal,x:sum(o.order_items||[],i=>i.quantity*vcost(i.variant_id)),n:o.code||'',s:'web',id:o.id}))];
 const ent=f=>all().filter(x=>f(x.d)).sort((a,b)=>b.d.localeCompare(a.d));
 const calc=e=>{const i=e.filter(x=>x.k==='ingreso'),v=sum(i,x=>x.a),c=sum(i,x=>x.x),g=sum(e.filter(x=>x.k==='gasto'&&x.c!==COMPRA),x=>x.a);
  return{v,c,b:v-c,g,n:v-c-g,comp:sum(e.filter(x=>x.c===COMPRA),x=>x.a)}};
 const stag=v=>v.stock<=0?'<span class="etag ee">Agotado</span>':v.stock<=v.min_stock?`<span class="etag ew">Pocas: ${v.stock}</span>`:`<span class="etag eok">${v.stock}</span>`;
 const bars=o=>{const mx=Math.max(1,...Object.values(o));return Object.entries(o).map(([n,a])=>`<div style="margin:8px 0"><div class="rw"><span>${h(n)}</span><b>${m(a)}</b></div><div style="height:8px;border-radius:9px;background:#B8B0E2;width:${Math.max(2,a/mx*100)}%"></div></div>`).join('')||'<p class="mu">Sin datos en este periodo.</p>'};
 
-const SEC=[['resumen','📊','Resumen','Cómo va tu negocio'],['ventas','🛒','Vender','Toca una prenda para venderla'],['inventario','📦','Prendas','Stock, costos y precios'],['compras','🚚','Compras','Pedidos a tus proveedores'],['cuentas','💰','Dinero','Todo lo que entra y sale']];
+const SEC=[['resumen','📊','Resumen','Cómo va tu negocio'],['cuentas','🧾','Movimientos','Todo lo que entra y sale'],['compras','🚚','Compras','Pedidos a tus proveedores'],['inventario','📦','Prendas','Stock, costos y precios'],['ventas','🛒','Vender','Toca una prenda para venderla']];
 function draw(){
  const s=SEC.find(x=>x[0]===E.sec)||SEC[0];
  $('#v').innerHTML='<div class="enav">'+SEC.map(([k,i,n])=>`<button data-e="sec" data-k="${k}" aria-pressed="${E.sec===k}"><span>${i}</span>${n}</button>`).join('')+`</div><div class="eh"><h1>${s[2]}</h1><p class="mu">${s[3]}</p></div><div id="es"></div>`;
@@ -129,21 +130,44 @@ X.compras=()=>{
  (E.S.map(s=>`<div class="card rw"><b>${h(s.name)}</b><span class="mu">${h(s.phone||'')}</span></div>`).join('')||'<div class="card mu">Agrega tu primer proveedor.</div>');
 };
 
+const closeCard=()=>`<div class="card" style="margin-top:26px;border-color:#f0c9c9"><h2 style="margin:0 0 6px">🧹 Cerrar la semana</h2><p class="mu" style="margin:0 0 12px">Descarga todo en Excel y después borra tus ventas, gastos y compras para empezar de nuevo. Tus prendas y su stock se quedan igual.</p>${E.cut?`<p class="mu" style="font-size:.8rem;margin:0 0 12px">Último cierre: ${new Date(E.cut).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'short'})}</p>`:''}<button class="btn" style="width:100%;background:#C85A5A" data-e="closew">Exportar y empezar de nuevo</button></div>`;
+const ORIG={manual:'Anotado a mano',venta:'Registrado en Vender',web:'Tienda web',compra:'Compra recibida'};
+const mdesc=x=>{const out=x.k==='gasto',man=x.c==='Venta manual',[pr,py]=sp(x.n),
+ ti=man?(pr||'Venta en el puesto'):(x.s==='web'?'Pedido '+(x.n||'web'):lbl(x.c)),
+ gan=x.k==='ingreso'&&(x.x>0||x.c.startsWith('Venta')),
+ tag=out?['Gasto','ee']:x.s==='web'?['Venta web','el']:(gan||x.s==='venta')?['Venta puesto','eok']:['Ingreso','el'],
+ sub=man?(py||''):(chan(x)!==x.c?chan(x)+(x.n&&x.s!=='web'?' · '+x.n:''):(x.n||'')),
+ det=[['Fecha',new Date(x.d+'T12:00').toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})],['Tipo',out?'Gasto':'Ingreso'],['Categoría',lbl(x.c)]];
+ if(py)det.push(['Forma de pago',py]);
+ const dt=man?pr:x.n;if(dt)det.push(['Detalle',dt]);
+ if(x.k==='ingreso'&&x.x>0)det.push(['Costo de prendas',m(x.x)]);
+ if(gan)det.push(['Ganancia',m(x.a-x.x)]);
+ det.push(['Origen',ORIG[x.s]||'Automático']);
+ return{out,ti,tag,sub,det,gan}};
+const mrowH=x=>{const d=mdesc(x);
+ return `<div class="card emr2" data-key="${h(x.id)}"><div class="emh" data-e="mtog"><div class="emi ${d.out?'out':'in'}" aria-hidden="true">${d.out?'↓':'↑'}</div><div class="emt"><b>${h(d.ti)}</b><span class="etag ${d.tag[1]}">${d.tag[0]}</span>${d.sub?` <small>${h(d.sub)}</small>`:''}</div><div class="emamt"><b style="color:${d.out?'#C85A5A':'#4E8D5E'}">${d.out?'−':'+'}${m(x.a)}</b><i class="ech" aria-hidden="true">⌄</i></div><button type="button" class="emk" aria-label="Más opciones" data-e="mmenu" data-id="${h(x.id)}" data-s="${h(x.s)}" data-sid="${h(x.sid||'')}" data-t="${h(d.ti)}">⋮</button></div><div class="emd">${d.det.map(([a,b])=>`<div class="rw"><span class="mu">${a}</span><b>${h(b)}</b></div>`).join('')}</div></div>`};
+function mlist(){
+ const mf=E.mf||'todos',q=(E.mq||'').trim().toLowerCase(),
+  e=ent(d=>d.startsWith(E.mes)).filter(x=>(mf==='todos'||x.k===mf)&&(!q||[mdesc(x).ti,mdesc(x).sub,x.c,x.n,x.a].join(' ').toLowerCase().includes(q)));
+ if(!e.length){$('#eml').innerHTML=`<div class="card mu">${q?'No encontré movimientos con esa búsqueda.':'Sin movimientos para mostrar. Toca <b>＋</b> para anotar uno.'}</div>`;return}
+ const g={};e.forEach(x=>(g[x.d]=g[x.d]||[]).push(x));
+ $('#eml').innerHTML=Object.keys(g).sort().reverse().map(d=>{const L=g[d],net=sum(L,x=>x.k==='gasto'?-x.a:x.a),
+  lab=d===today()?'Hoy':d===ago(1)?'Ayer':new Date(d+'T12:00').toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'short'});
+  return `<div class="edh"><b>${lab}</b><span>${L.length} mov. · ${net<0?'−':''}${m(Math.abs(net))}</span></div>`+L.map(mrowH).join('')}).join('');
+}
 X.cuentas=()=>{
- const mf=E.mf||'todos',e0=ent(d=>d.startsWith(E.mes)),k=calc(e0),e=e0.filter(x=>mf==='todos'||x.k===mf),neg=k.n<0,
+ const mf=E.mf||'todos',e0=ent(d=>d.startsWith(E.mes)),k=calc(e0),neg=k.n<0,
   ms=[...new Set([E.mes,...all().map(x=>x.d.slice(0,7))])].sort().reverse();
- $('#es').innerHTML=`<select id="emes" class="ei" aria-label="Mes">${ms.map(x=>`<option${x===E.mes?' selected':''}>${x}</option>`).join('')}</select>
+ $('#es').innerHTML=`<div class="emw"><select id="emes" class="ei" aria-label="Mes">${ms.map(x=>`<option${x===E.mes?' selected':''}>${x}</option>`).join('')}</select>
  <div class="ehero${neg?' neg':''}" style="margin-top:12px"><small>Ganancia neta del mes</small><b>${m(k.n)}</b><div class="eeq"><div><small>Vendiste</small><i>${m(k.v)}</i></div><div><small>− Costo prendas</small><i>${m(k.c)}</i></div><div><small>− Gastos</small><i>${m(k.g)}</i></div></div></div>
  <div class="ek"><div><small>Ganancia bruta</small><b>${m(k.b)}</b></div><div><small>Compras de mercadería</small><b>${m(k.comp)}</b></div></div>
  <div class="esh"><h2>Movimientos</h2></div>
- <div class="eseg">${[['todos','Todos'],['ingreso','↑ Ingresos'],['gasto','↓ Gastos']].map(([f,n])=>`<button data-e="mf" data-k="${f}" aria-pressed="${mf===f}">${n}</button>`).join('')}</div>`+
- (()=>{if(!e.length)return '<div class="card mu">Sin movimientos para mostrar. Toca <b>＋</b> para anotar uno.</div>';
- const g={};e.forEach(x=>(g[x.d]=g[x.d]||[]).push(x));
- return Object.keys(g).sort().reverse().map(d=>{const L=g[d],net=sum(L,x=>x.k==='gasto'?-x.a:x.a),lab=d===today()?'Hoy':d===ago(1)?'Ayer':new Date(d+'T12:00').toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'short'});
-  return `<div class="edh"><b>${lab}</b><span>${L.length} mov. · ${net<0?'−':''}${m(Math.abs(net))}</span></div>`+L.map(x=>{const out=x.k==='gasto',man=x.c==='Venta manual',[pr,py]=sp(x.n),ti=man?(pr||'Venta en el puesto'):(x.s==='web'?'Pedido '+(x.n||'web'):lbl(x.c)),sub=man?'Venta en el puesto'+(py?' · '+py:''):(chan(x)!==x.c?chan(x)+(x.n&&x.s!=='web'?' · '+x.n:''):(x.n||(out?'Gasto':'Ingreso'))),gan=x.k==='ingreso'&&(x.x>0||x.c.startsWith('Venta'));
-   return `<div class="card emr" data-e="mrow" data-id="${x.id||''}" data-s="${x.s}" data-sid="${x.sid||''}"><div class="emi ${out?'out':'in'}" aria-hidden="true">${out?'↓':'↑'}</div><div class="emt"><b>${h(ti)}</b><small>${h(sub)}${gan?' · gana '+m(x.a-x.x):''}</small></div><b style="color:${out?'#C85A5A':'#4E8D5E'}">${out?'−':'+'}${m(x.a)}</b></div>`}).join('')}).join('')})();
+ <input id="emq" class="ei" type="search" placeholder="Buscar por prenda, nota o categoría" value="${h(E.mq||'')}" style="margin-bottom:10px">
+ <div class="eseg">${[['todos','Todos'],['ingreso','↑ Ingresos'],['gasto','↓ Gastos']].map(([f,n])=>`<button data-e="mf" data-k="${f}" aria-pressed="${mf===f}">${n}</button>`).join('')}</div>
+ <div id="eml"></div>${closeCard()}</div>`;
  $('#emes').onchange=ev=>{E.mes=ev.target.value;X.cuentas()};
- $('#es').insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:26px;border-color:#f0c9c9"><h2 style="margin:0 0 6px">🧹 Cerrar la semana</h2><p class="mu" style="margin:0 0 12px">Descarga todo en Excel y después borra tus ventas, gastos y compras para empezar de nuevo. Tus prendas y su stock se quedan igual.</p>${E.cut?`<p class="mu" style="font-size:.8rem;margin:0 0 12px">Último cierre: ${new Date(E.cut).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'short'})}</p>`:''}<button class="btn" style="width:100%;background:#C85A5A" data-e="closew">Exportar y empezar de nuevo</button></div>`);
+ $('#emq').oninput=ev=>{E.mq=ev.target.value;mlist()};
+ mlist();
 };
 
 async function exportXlsx(until){
@@ -183,6 +207,10 @@ function pod(){
 const keepS=()=>{if(E.po&&$('#ps'))E.po.s=$('#ps').value};
 
 const A={
+ mtog:b=>{const c=b.closest('.emr2');c.classList.toggle('open')},
+ mmenu:b=>{const s=b.dataset.s,id=b.dataset.id,sid=b.dataset.sid,
+  body=s==='manual'?`<button class="btn" data-e="editm" data-id="${id}">✏️ Editar</button><button class="btn ghost" style="color:#C85A5A" data-e="delm" data-id="${id}">🗑 Borrar</button>`:s==='venta'?`<p class="mu" style="margin:0">Anular devuelve las prendas al stock y quita la venta de Movimientos.</p><button class="btn" style="background:#C85A5A" data-e="void" data-id="${sid}">Anular venta</button>`:s==='web'?'<p class="mu" style="margin:0">Las ventas de la tienda web se gestionan en Pedidos.</p>':'<p class="mu" style="margin:0">Este movimiento se creó solo al recibir una compra y no se edita aquí.</p>';
+  open(`<h2>${h(b.dataset.t)}</h2><div style="display:grid;gap:10px">${body}<button class="btn ghost" onclick="edlg.close()">Cerrar</button></div>`)},
  closew:()=>open(`<h2>Cerrar la semana</h2><p style="margin:0 0 8px">1. Se descarga un Excel con todo.<br>2. Se borran tus movimientos, ventas del puesto y compras ya recibidas.<br>3. El stock y los costos de tus prendas no cambian.</p><p class="mu" style="font-size:.85rem">Los pedidos a proveedores que aún no recibes se conservan.</p><label>Escribe <b>BORRAR</b> para confirmar<input id="cw" autocomplete="off" autocapitalize="characters"></label><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" style="background:#C85A5A" data-e="closew2">Descargar y borrar</button></div>`),
  closew2:async b=>{
   if($('#cw').value.trim().toUpperCase()!=='BORRAR')return toast('Escribe BORRAR para confirmar.',1);
@@ -228,7 +256,7 @@ const A={
   :`<h2>Editar movimiento</h2><label>Tipo<select id="ek"><option value="ingreso"${l.kind==='ingreso'?' selected':''}>Ingreso</option><option value="gasto"${l.kind==='gasto'?' selected':''}>Gasto</option></select></label><label>Categoría<input id="ec2" value="${h(l.category)}"></label><div class="e2"><label>Monto (S/)<input id="ea" type="number" step="0.01" min="0" inputmode="decimal" value="${l.amount}"></label><label>Me costó (S/)<input id="ex" type="number" step="0.01" min="0" inputmode="decimal" value="${l.cost||0}"></label></div><div class="mu">El costo solo cuenta en ventas, para calcular la ganancia.</div><label>Nota<input id="en" value="${h(l.note||'')}"></label>`)+foot)},
  savee:async b=>{const k=$('#ek').value,a=+$('#ea').value,c=$('#ec2').value.trim();if(!(a>0)||!c)return toast('Completa categoría y monto.',1);
   if(await ok(sb.from('ledger').update({kind:k,category:c,amount:a,cost:k==='ingreso'?(+$('#ex').value||0):0,note:[$('#en').value.trim(),$('#ep')?.value].filter(Boolean).join(' · ')||null,entry_date:$('#ed').value||today()}).eq('id',b.dataset.id).eq('source','manual'),'Cambios guardados ✓')){dg.close();reload()}},
- void:async b=>{if(await ask('¿Anular la venta?','Devuelve las prendas al stock y la quita de Cuentas.','Sí, anular')&&await ok(sb.rpc('erp_void_sale',{p_sale:b.dataset.id}),'Venta anulada'))reload()},
+ void:async b=>{dg.close();if(await ask('¿Anular la venta?','Devuelve las prendas al stock y la quita de Cuentas.','Sí, anular')&&await ok(sb.rpc('erp_void_sale',{p_sale:b.dataset.id}),'Venta anulada'))reload()},
  delm:async b=>{dg.close();if(await ask('¿Borrar el movimiento?','Solo se borran los que registraste a mano.','Sí, borrar')&&await ok(sb.from('ledger').delete().eq('id',b.dataset.id).eq('source','manual'),'Borrado'))reload()}
 };
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-e]');if(b&&(dg.contains(b)||b.classList.contains('efab')||$('#v')?.contains(b)))A[b.dataset.e]?.(b)});
