@@ -35,7 +35,7 @@ css3.textContent=`.efab{width:56px;height:56px;padding:0!important;justify-conte
 .edh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 6px;color:var(--mu);font-size:.85rem}.edh b{color:var(--pd);text-transform:capitalize;font-size:.95rem}
 .emr{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 12px;margin-bottom:6px;cursor:pointer}.emr .emi{width:36px;height:36px;font-size:1rem}.emt b{display:block;overflow:hidden;text-overflow:ellipsis}.emt b::first-letter{text-transform:uppercase}.emt small{color:var(--mu)}`;
 document.head.append(css3);
-const css4=document.createElement('style');css4.textContent=`.emw{max-width:760px;margin:0 auto}.etag.el{background:#ECE9F7;color:#4A3F7A}.emr2{padding:0;margin-bottom:8px;overflow:hidden}.emh{display:grid;grid-template-columns:40px minmax(0,1fr) auto 32px;gap:10px;align-items:center;padding:12px;cursor:pointer}.emh .emi{width:40px;height:40px}.emt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.emt b::first-letter{text-transform:uppercase}.emt .etag{margin-top:4px;display:inline-block}.emt small{color:var(--mu)}.emamt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.emamt b{display:block}.ech{display:block;font-style:normal;color:var(--mu);line-height:.8;transition:transform .2s var(--ease-out,ease)}.emr2.open .ech{transform:rotate(180deg)}.emk{border:0;background:none;width:32px;height:32px;border-radius:50%;font-size:1.3rem;line-height:1;color:var(--mu);padding:0}.emk:active{background:var(--sf)}.emd{display:none;padding:2px 14px 12px 14px;border-top:1px dashed var(--bd)}.emr2.open .emd{display:block}.emd .rw{padding:5px 0;gap:12px}.emd .rw b{text-align:right}@media(min-width:760px){#eml{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}#eml>.edh,#eml>.card.mu{grid-column:1/-1}}`;document.head.append(css4);
+const css4=document.createElement('style');css4.textContent=`.emw{max-width:760px;margin:0 auto}.etag.el{background:#ECE9F7;color:#4A3F7A}.emr2{padding:0;margin-bottom:8px;overflow:hidden}.emh{display:grid;grid-template-columns:40px minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:12px;cursor:pointer}.emh .emi{width:40px;height:40px}.emt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.emt b::first-letter{text-transform:uppercase}.emt .etag{margin-top:4px;display:inline-block}.emt small{color:var(--mu)}.emamt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.emamt b{display:block}.ech{display:block;font-style:normal;color:var(--mu);line-height:.8;transition:transform .2s var(--ease-out,ease)}.emr2.open .ech{transform:rotate(180deg)}.emk{border:0;background:none;width:44px;height:44px;margin:-6px -8px -6px 0;border-radius:50%;font-size:1.3rem;line-height:1;color:var(--mu);padding:0}.emk:active{background:var(--sf)}.emd{display:none;padding:2px 14px 12px 14px;border-top:1px dashed var(--bd)}.emr2.open .emd{display:block}.emd .rw{padding:5px 0;gap:12px}.emd .rw b{text-align:right}@media(min-width:760px){#eml{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}#eml>.edh,#eml>.card.mu{grid-column:1/-1}}`;document.head.append(css4);
 const xl=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((res,rej)=>{const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=()=>res(window.XLSX);t.onerror=()=>rej(new Error('No cargó la librería de Excel'));document.head.append(t)});
 const pg=async mk=>{let o=[],i=0;for(;;){const{data,error}=await mk().range(i,i+999);if(error)throw error;o=o.concat(data);if(data.length<1000)return o;i+=1000}};
 const fab=document.createElement('button');fab.className='efab';fab.type='button';fab.dataset.e='newm';fab.setAttribute('aria-label','Registrar movimiento');fab.innerHTML='<span aria-hidden="true">＋</span>';fab.title='Registrar movimiento';document.body.append(fab);
@@ -75,28 +75,19 @@ async function reload(sec){const e=await load();if(e)return toast(e.message,1);i
 const X={};
 
 X.resumen=()=>{
- const t=today(),F={hoy:d=>d===t,'7d':d=>d>=ago(6),mes:d=>d.startsWith(t.slice(0,7))}[E.per],
-  e=ent(F),k=calc(e),a=ent(()=>true),
+ const t=today(),a=ent(()=>true),k=calc(a.filter(x=>x.d===t)),
   bd=[...Array(7)].map((_,i)=>ago(6-i)).map(d=>({d,...calc(a.filter(x=>x.d===d))})),mx=Math.max(1,...bd.map(x=>x.v)),
-  low=E.V.filter(v=>v.stock<=v.min_stock),pend=E.P.filter(p=>p.status==='pendiente'),nocost=E.V.filter(v=>v.stock>0&&!(v.cost>0)).length,
-  src={},gc={};
- e.filter(x=>x.k==='ingreso').forEach(x=>src[chan(x)]=(src[chan(x)]||0)+x.a);
- e.filter(x=>x.k==='gasto'&&x.c!==COMPRA).forEach(x=>gc[x.c]=(gc[x.c]||0)+x.a);
- const iv=sum(E.V,v=>v.stock*v.cost),hoyIng=a.some(x=>x.d===t&&x.k==='ingreso'),sem=a.some(x=>x.k==='gasto'&&x.c!==COMPRA&&x.d>=ago(6)),
-  nx=!hoyIng?['Registra tu primera venta de hoy','Elige la prenda, cobra y el stock baja solo.','sec','ventas','Vender']:!sem?['Anota tus gastos de la semana','Pasajes, almuerzo, bolsas… así sabes lo que realmente te queda.','newm','gasto','Anotar gasto']:['¡Vas al día! 🎉','Revisa «Por reponer» abajo para no quedarte sin stock.'],
+  low=E.V.filter(v=>v.stock<=v.min_stock),nocost=E.V.filter(v=>v.stock>0&&!(v.cost>0)).length,
   cur=sum(bd,x=>x.v),pw=calc(a.filter(x=>x.d>=ago(13)&&x.d<=ago(7))).v,best=bd.reduce((p,c)=>c.v>p.v?c:p),
   wd=d=>new Date(d+'T12:00').toLocaleDateString('es-PE',{weekday:'long'}),
-  ins=cur?(best.v?`Tu mejor día fue el <b>${wd(best.d)}</b> con ${m(best.v)}. `:'')+(pw?(cur>=pw?'↑ ':'↓ ')+Math.abs(Math.round((cur-pw)/pw*100))+'% frente a la semana anterior.':'Aún no hay semana anterior para comparar.'):'Todavía no hay ventas esta semana. Registra una y aquí verás tu avance.';
- const neg=k.n<0,pl={hoy:'hoy','7d':'últimos 7 días',mes:'este mes'}[E.per];
- $('#es').innerHTML=`<div class="eqa"><button class="pri" data-e="sec" data-k="ventas"><span>🛒</span>Vender</button><button data-e="newm" data-k="gasto"><span>💸</span>Anotar gasto</button><button data-e="sec" data-k="compras"><span>🚚</span>Reponer</button></div><div class="eseg">${[['hoy','Hoy'],['7d','7 días'],['mes','Este mes']].map(([p,n])=>`<button data-e="per" data-k="${p}" aria-pressed="${E.per===p}">${n}</button>`).join('')}</div>`+
- (nocost?`<div class="alert">⚠️ ${nocost} prenda(s) con stock no tienen <b>costo</b>: la ganancia sale inflada. <br><button class="btn s" style="margin-top:8px" data-e="nocost">Cargar costos ahora</button></div>`:'')+
- `<div class="enx"><b>👉 Siguiente paso: ${nx[0]}</b><p class="mu">${nx[1]}</p>${nx[2]?`<button class="btn s" data-e="${nx[2]}" data-k="${nx[3]}">${nx[4]}</button>`:''}</div>`+`<div class="ehero${neg?' neg':''}"><small>Ganancia neta · ${pl}</small><b>${m(k.n)}</b><div class="eeq"><div><small>Vendiste</small><i>${m(k.v)}</i></div><div><small>− Costo prendas</small><i>${m(k.c)}</i></div><div><small>− Gastos</small><i>${m(k.g)}</i></div></div></div>`+
- `<details class="alert"><summary><b>¿Cómo se calcula? Míralo con tus números</b></summary><div class="mu" style="margin:8px 0 0;line-height:1.7">🛍️ Vendiste <b>${m(k.v)}</b><br>➖ Las prendas te costaron <b>${m(k.c)}</b><br>＝ <b>Ganancia bruta ${m(k.b)}</b> · lo que ganas con la ropa<br>➖ Gastos del puesto <b>${m(k.g)}</b><br>＝ <b>Ganancia neta ${m(k.n)}</b> · lo que realmente te queda<br><span style="font-size:.8rem">Las compras de mercadería no se restan aquí: ya van dentro del costo de cada prenda vendida.</span></div></details>`+
- `<div class="ek"><div><small>Ganancia bruta</small><b>${m(k.b)}</b><span class="hn">Vendiste − costo de prendas</span></div><div><small>Invertido en mercadería</small><b>${m(k.comp)}</b><span class="hn">${k.comp?'Lo que pagaste a proveedores':'Aún no registras compras: usa Reponer'}</span></div><div style="grid-column:1/-1"><small>Valor de tu inventario (a costo)</small><b>${m(iv)}</b><span class="hn">${iv?'Lo que te costó la ropa que tienes guardada':'Sale en 0 porque tus prendas no tienen costo cargado'}</span></div></div>`+
+  ins=cur?(best.v?`Tu mejor día fue el <b>${wd(best.d)}</b> con ${m(best.v)}. `:'')+(pw?(cur>=pw?'↑ ':'↓ ')+Math.abs(Math.round((cur-pw)/pw*100))+'% frente a la semana anterior.':''):'Todavía no hay ventas esta semana. Registra una y aquí verás tu avance.',
+  neg=k.n<0;
+ $('#es').innerHTML=`<div class="eqa"><button class="pri" data-e="sec" data-k="ventas"><span>🛒</span>Vender</button><button data-e="newm" data-k="gasto"><span>💸</span>Anotar gasto</button><button data-e="sec" data-k="compras"><span>🚚</span>Reponer</button></div>`+
+ `<div class="ehero${neg?' neg':''}"><small>Ganancia neta · hoy</small><b>${m(k.n)}</b><div class="eeq"><div><small>Vendiste</small><i>${m(k.v)}</i></div><div><small>− Costo prendas</small><i>${m(k.c)}</i></div><div><small>− Gastos</small><i>${m(k.g)}</i></div></div></div>`+
  `<h2>Últimos 7 días</h2><div class="card"><div class="ebar">${bd.map(x=>`<div class="ecol"><div class="ev2">${x.v?Math.round(x.v):''}</div><div class="ebp"><i style="height:${x.v/mx*100}px;background:#8E84C8"></i><i style="height:${Math.max(0,x.b)/mx*100}px;background:#9ec04a"></i></div>${new Date(x.d+'T12:00').toLocaleDateString('es-PE',{weekday:'short'})}</div>`).join('')}</div><div class="mu"><span style="color:#8E84C8">■</span> Ventas · <span style="color:#9ec04a">■</span> Ganancia bruta · S/ por día</div><p style="margin:8px 0 0">${ins}</p></div>`+
- `<h2>De dónde vienen las ventas</h2><div class="card">${bars(src)}</div><h2>En qué gastas</h2><div class="card">${bars(gc)}</div>`+
- (pend.length?`<div class="alert"><b>${pend.length}</b> pedido(s) a proveedores por recibir.</div>`:'')+
- `<h2>Por reponer (${low.length})</h2>`+(low.length?low.slice(0,8).map(v=>`<div class="card rw ev" data-e="inv" data-id="${v.id}"><span>${h(vn(v))}</span>${stag(v)}</div>`).join(''):'<div class="card mu">Todo en orden 🎉</div>')+'<p class="mu" style="text-align:center;font-size:.7rem;margin-top:18px">Versión 17-dic · d</p>';
+ (low.length?`<div class="alert" data-e="sec" data-k="inventario" style="cursor:pointer">⚠️ <b>${low.length}</b> prenda(s) por reponer · <u>ver en Prendas</u></div>`:'')+
+ (nocost?`<div class="alert">⚠️ ${nocost} prenda(s) con stock no tienen <b>costo</b>: la ganancia sale inflada.<br><button class="btn s" style="margin-top:8px" data-e="nocost">Cargar costos ahora</button></div>`:'')+
+ '<p class="mu" style="text-align:center;font-size:.7rem;margin-top:18px">Versión 18-dic · f</p>';
 };
 
 X.ventas=()=>{
@@ -159,7 +150,7 @@ X.cuentas=()=>{
  const mf=E.mf||'todos',e0=ent(d=>d.startsWith(E.mes)),k=calc(e0),neg=k.n<0,
   ms=[...new Set([E.mes,...all().map(x=>x.d.slice(0,7))])].sort().reverse();
  $('#es').innerHTML=`<div class="emw"><select id="emes" class="ei" aria-label="Mes">${ms.map(x=>`<option${x===E.mes?' selected':''}>${x}</option>`).join('')}</select>
- <div class="ehero${neg?' neg':''}" style="margin-top:12px"><small>Ganancia neta del mes</small><b>${m(k.n)}</b><div class="eeq"><div><small>Vendiste</small><i>${m(k.v)}</i></div><div><small>− Costo prendas</small><i>${m(k.c)}</i></div><div><small>− Gastos</small><i>${m(k.g)}</i></div></div></div>
+ <div class="ehero${neg?' neg':''}" style="margin-top:12px"><small>Ganancia neta del mes${E.cut?' · desde el cierre del '+new Date(E.cut).toLocaleDateString('es-PE',{day:'numeric',month:'short'}):''}</small><b>${m(k.n)}</b><div class="eeq"><div><small>Vendiste</small><i>${m(k.v)}</i></div><div><small>− Costo prendas</small><i>${m(k.c)}</i></div><div><small>− Gastos</small><i>${m(k.g)}</i></div></div></div>
  <div class="ek"><div><small>Ganancia bruta</small><b>${m(k.b)}</b></div><div><small>Compras de mercadería</small><b>${m(k.comp)}</b></div></div>
  <div class="esh"><h2>Movimientos</h2></div>
  <input id="emq" class="ei" type="search" placeholder="Buscar por prenda, nota o categoría" value="${h(E.mq||'')}" style="margin-bottom:10px">
@@ -217,9 +208,12 @@ const A={
   b.disabled=true;b.textContent='Preparando…';
   const until=new Date().toISOString();
   try{await exportXlsx(until)}catch(e){b.disabled=false;b.textContent='Descargar y borrar';return toast('No se pudo crear el Excel, no se borró nada.',1)}
-  b.textContent='Borrando…';
-  const r=await ok(sb.rpc('erp_close_week',{p_until:until}),'Semana cerrada ✓ Todo en cero');
-  if(r){dg.close();E.mes=today().slice(0,7);reload()}else{b.disabled=false;b.textContent='Descargar y borrar'}},
+  E.cu=until;
+  open(`<h2>¿Se descargó el Excel?</h2><p style="margin:0 0 8px">Abre tu carpeta de <b>Descargas</b> y busca <b>DBabySalva-${today()}.xlsx</b>. Ábrelo y confirma que ves tus ventas.</p><p class="mu" style="font-size:.85rem">Si no aparece, no borres nada: vuelve a intentarlo.</p><div class="rw"><button class="btn ghost" onclick="edlg.close()">No lo veo, cancelar</button><button class="btn" style="background:#C85A5A" data-e="closew3">Sí, ya lo vi · borrar</button></div>`)},
+ closew3:async b=>{
+  b.disabled=true;b.textContent='Borrando…';
+  const r=await ok(sb.rpc('erp_close_week',{p_until:E.cu}),'Semana cerrada ✓ Todo en cero');
+  if(r){dg.close();E.mes=today().slice(0,7);reload()}else{b.disabled=false;b.textContent='Sí, ya lo vi · borrar'}},
  sec:b=>{E.sec=b.dataset.k;E.q='';E.f='todos';draw()},
  inf:b=>{E.f=b.dataset.k;X.inventario()},
  nocost:()=>{E.sec='inventario';E.f='nocost';E.q='';draw()},
