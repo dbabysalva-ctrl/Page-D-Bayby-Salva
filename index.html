@@ -646,7 +646,7 @@ const EMO={ropones:'👑',ajuares:'🍼',bodys:'👶',enterizos:'🧸',complemen
 async function fetchData(){
   const [c,p,s]=await Promise.all([
     sb.from('categories').select('id,name,slug,image_url').eq('is_active',true).order('sort_order'),
-    sb.from('products').select('id,name,description,is_featured,category_id,product_variants(id,size,color,color_hex,price,stock,is_active),product_images(url,sort_order)').eq('is_active',true).order('created_at',{ascending:false}),
+    sb.from('products').select('id,name,description,is_featured,category_id,product_variants(id,size,color,color_hex,price,stock,is_active),product_images(*)').eq('is_active',true).order('created_at',{ascending:false}),
     sb.from('store_settings').select('whatsapp,yape_number,yape_holder').eq('id',1).single()]);
   const er=c.error||p.error||s.error;if(er)throw er;
   return {c:c.data,p:p.data,s:s.data};
@@ -654,7 +654,7 @@ async function fetchData(){
 function applyData({c,p,s}){
   CATS=[['all','Todo'],...c.map(x=>[x.slug,x.name])];CIMG=Object.fromEntries(c.filter(x=>x.image_url).map(x=>[x.slug,x.image_url]));
   const slug=Object.fromEntries(c.map(x=>[x.id,x.slug]));
-  P=p.map((x,i)=>{const v=x.product_variants.filter(y=>y.is_active);return {id:x.id,n:x.name,c:slug[x.category_id]||'',e:EMO[slug[x.category_id]]||'🧸',bg:BGS[i%4],...(m=>({img:m[0],img2:m[1],imgs:m}))([...x.product_images].sort((a,b)=>a.sort_order-b.sort_order).map(i=>i.url)),d:x.description||'',tag:x.is_featured?'Destacado':'',vars:v,s:v.reduce((a,y)=>a+y.stock,0),p:v.length?Math.min(...v.map(y=>+y.price)):0,sz:[...new Set(v.map(y=>y.size))],col:[...new Map(v.map(y=>[y.color,y.color_hex||'#ddd'])).entries()]}}).filter(x=>x.vars.length);
+  P=p.map((x,i)=>{const v=x.product_variants.filter(y=>y.is_active);return {id:x.id,n:x.name,c:slug[x.category_id]||'',e:EMO[slug[x.category_id]]||'🧸',bg:BGS[i%4],...(m=>({img:m[0],img2:m[1],imgs:m}))([...x.product_images].sort((a,b)=>a.sort_order-b.sort_order).map(i=>i.url)),ic:[...x.product_images].sort((a,b)=>a.sort_order-b.sort_order).map(i=>i.variant_color||''),d:x.description||'',tag:x.is_featured?'Destacado':'',vars:v,s:v.reduce((a,y)=>a+y.stock,0),p:v.length?Math.min(...v.map(y=>+y.price)):0,sz:[...new Set(v.map(y=>y.size))],col:[...new Map(v.map(y=>[y.color,y.color_hex||'#ddd'])).entries()]}}).filter(x=>x.vars.length);
   SET={wa:s.whatsapp,yape:s.yape_number,holder:s.yape_holder};
 }
 const api={
@@ -748,9 +748,13 @@ function upd(){const count=S.cart.reduce((a,i)=>a+i.q,0),c=$('#cnt');c.textConte
 function show(h,kind="default"){dlg.dataset.kind=kind;dlg.innerHTML='<div class="sh"><button class="x" data-act="close" aria-label="Cerrar">×</button>'+h+'</div>';if(!dlg.open)dlg.showModal()}
 
 const gallery=p=>{const im=p.imgs||[];if(!im.length)return art(p);const i=Math.min(S.sel.i||0,im.length-1);return `<button class="gmain" data-act="zoom" aria-label="Ampliar foto"><img src="${esc(imgu(im[i],900))}" alt="${esc(p.n)}" decoding="async"><span class="gz">Toca para ampliar</span></button>${im.length>1?`<div class="gth">${im.map((u,k)=>`<button class="${k===i?'on':''}" data-act="gimg" data-k="${k}" aria-label="Ver foto ${k+1}"><img src="${esc(imgu(u,160))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:''}`};
+/* Foto de cada color: primero la asignada en el panel. Si ninguna foto tiene color
+   y hay tantas fotos como colores, se emparejan por orden. */
+const colorImg=(p,col)=>{const ic=p.ic||[];if(ic.some(Boolean))return ic.indexOf(col);return (p.imgs||[]).length===p.col.length?p.col.findIndex(c=>c[0]===col):-1};
+const imgColor=(p,k)=>{const ic=p.ic||[];if(ic.some(Boolean))return ic[k]||'';return (p.imgs||[]).length===p.col.length?p.col[k][0]:''};
 function product(id){
   const p=P.find(x=>x.id==id),v0=p.vars.find(v=>v.stock>0)||p.vars[0];
-  S.sel={p,sz:v0.size,col:v0.color,q:1,i:0};drawProduct();
+  S.sel={p,sz:v0.size,col:v0.color,q:1,i:Math.max(0,colorImg(p,v0.color))};drawProduct();
 }
 function drawProduct(){
   const {p,sz,col}=S.sel,vr=p.vars.find(v=>v.size===sz&&v.color===col),max=vr?Math.min(10,vr.stock):0;
@@ -771,7 +775,7 @@ function drawProduct(){
   ${p.d?`<div class="pd-block"><div class="lbl">Descripción</div><p class="pd-desc">${esc(p.d)}</p></div>`:''}
   <ul class="pd-block pd-rows">${row('Envío con Shalom','A todo el Perú. El flete se paga al recoger.')}${row('Pago con Yape','Subes tu comprobante y revisamos tu pago.')}</ul></div></div>
   ${rel.length?`<div class="pd-block"><div class="lbl">También te puede gustar</div><div class="pd-rel">${rel.map(x=>`<button data-act="prel" data-id="${esc(x.id)}">${x.img?`<img src="${esc(imgu(x.img,240))}" alt="" loading="lazy">`:'<i></i>'}<span>${esc(x.n)}</span><b>${money(x.p)}</b></button>`).join('')}</div></div>`:''}
-  <div class="pd-bar"><div class="pd-bar-info"><span class="pd-bar-thumb">${p.img?`<img src="${esc(imgu(p.img,120))}" alt="">`:''}</span><span class="pd-bar-txt"><b>${esc(p.n)}</b><small>${esc(sz)} · ${esc(col)} · ${price}</small></span></div><a class="pd-wab" href="${wa}" target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">💬</a><div class="qty"><button data-act="sq" data-d="-1" aria-label="Menos" ${q<=1?'disabled':''}>−</button><b aria-live="polite">${q}</b><button data-act="sq" data-d="1" aria-label="Más" ${q>=max?'disabled':''}>+</button></div><button class="btn" data-act="add" ${!vr||vr.stock<1?'disabled':''}>${!vr?'No disponible':vr.stock<1?'Agotado':'Añadir al carrito'}</button></div>`,'product');
+  <div class="pd-bar"><div class="pd-bar-info"><span class="pd-bar-thumb">${p.img?`<img src="${esc(imgu(p.imgs[S.sel.i||0]||p.img,120))}" alt="">`:''}</span><span class="pd-bar-txt"><b>${esc(p.n)}</b><small>${esc(sz)} · ${esc(col)} · ${price}</small></span></div><a class="pd-wab" href="${wa}" target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">💬</a><div class="qty"><button data-act="sq" data-d="-1" aria-label="Menos" ${q<=1?'disabled':''}>−</button><b aria-live="polite">${q}</b><button data-act="sq" data-d="1" aria-label="Más" ${q>=max?'disabled':''}>+</button></div><button class="btn" data-act="add" ${!vr||vr.stock<1?'disabled':''}>${!vr?'No disponible':vr.stock<1?'Agotado':'Añadir al carrito'}</button></div>`,'product');
   if(st){const sh=dlg.querySelector('.sh');if(sh)sh.scrollTop=st}
 }
 const DEPTS=['Amazonas','Áncash','Apurímac','Arequipa','Ayacucho','Cajamarca','Callao','Cusco','Huancavelica','Huánuco','Ica','Junín','La Libertad','Lambayeque','Lima','Loreto','Madre de Dios','Moquegua','Pasco','Piura','Puno','San Martín','Tacna','Tumbes','Ucayali'];
@@ -843,12 +847,12 @@ document.addEventListener('click',async e=>{
   else if(a==='menu')menuDlg();
   else if(a==='search')searchDlg();
   else if(a==='cart')cart();
-  else if(a==='gimg'){S.sel.i=+d.k;drawProduct()}
+  else if(a==='gimg'){S.sel.i=+d.k;const c=imgColor(S.sel.p,+d.k);if(S.sel.p.col.some(x=>x[0]===c))S.sel.col=c;drawProduct()}
   else if(a==='zoom'){const u=(S.sel.p.imgs||[])[S.sel.i||0];if(u){$('#zimg').src=u;$('#zoom').showModal()}}
   else if(a==='zclose')$('#zoom').close();
   else if(a==='prel'){product(d.id);const h=dlg.querySelector('.sh');if(h)h.scrollTop=0}
   else if(a==='sz'){S.sel.sz=d.v;drawProduct()}
-  else if(a==='col'){S.sel.col=d.v;drawProduct()}
+  else if(a==='col'){S.sel.col=d.v;const k=colorImg(S.sel.p,d.v);if(k>=0)S.sel.i=k;drawProduct()}
   else if(a==='sq'){S.sel.q=Math.min(10,Math.max(1,S.sel.q+ +d.d));drawProduct()}
   else if(a==='add'){const {p,sz,col,q}=S.sel,vr=p.vars.find(v=>v.size===sz&&v.color===col);if(!vr||vr.stock<1)return;const x=S.cart.find(i=>i.vid===vr.id);x?x.q=Math.min(x.q+q,vr.stock):S.cart.push({vid:vr.id,id:p.id,n:p.n,p:+vr.price,sz,col,q});upd();cart()}
   else if(a==='cq'){const i=S.cart[+d.k];if(!i)return;const pr=P.find(x=>x.id==i.id),vr=pr&&pr.vars.find(v=>v.id===i.vid),mx=vr?vr.stock:Infinity;i.q=Math.min(i.q+ +d.d,mx);if(i.q<1)S.cart.splice(+d.k,1);upd();cart()}

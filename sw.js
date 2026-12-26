@@ -1,6 +1,6 @@
 /* D’Baby Salva · Service Worker
  * Sube VERSION cada vez que cambies archivos del "app shell" para refrescar la caché. */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const SHELL = `dbs-shell-${VERSION}`;
 const RUNTIME = `dbs-runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
