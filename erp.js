@@ -1,7 +1,7 @@
 /* D’Baby Salva · ERP v2 — se carga desde admin.html y usa su sesión de Supabase (sb). */
 (()=>{
 const COMPRA='Compra de mercadería';
-const E={sec:'resumen',per:'7d',mk:'venta',mes:new Date().toLocaleDateString('sv').slice(0,7),cart:[],q:'',pay:'Efectivo',V:[],S:[],P:[],L:[],W:[],po:null};
+const E={sec:'resumen',cat:'',per:'7d',mk:'venta',mes:new Date().toLocaleDateString('sv').slice(0,7),cart:[],q:'',pay:'Efectivo',V:[],S:[],P:[],L:[],W:[],po:null};
 const m=n=>'S/ '+(+n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
@@ -45,7 +45,7 @@ const opts=(a,f,sel)=>a.map(x=>`<option value="${x.id}"${x.id===sel?' selected':
 
 async function load(){
  const r=await Promise.all([
-  sb.from('product_variants').select('id,product_id,size,color,price,stock,cost,min_stock,products(name)'),
+  sb.from('product_variants').select('id,product_id,size,color,price,stock,cost,min_stock,products(name,category_id)'),
   sb.from('suppliers').select('*').order('name'),
   sb.from('purchases').select('*,suppliers(name),purchase_items(*)').order('created_at',{ascending:false}).limit(100),
   sb.from('ledger').select('*').order('entry_date',{ascending:false}).order('created_at',{ascending:false}).limit(1000),
@@ -124,7 +124,13 @@ function vcart(){
 X.inventario=()=>{
  const ag=E.V.filter(v=>v.stock<=0).length,po=E.V.filter(v=>v.stock>0&&v.stock<=v.min_stock).length;
  $('#es').innerHTML=`<div class="eseg">${[['todos','📦 '+E.V.length+' prendas'],['pocas','⚠️ '+po+' con pocas'],['agotadas','⛔ '+ag+' agotadas']].map(([k,n])=>`<button data-e="inf" data-k="${k}" aria-pressed="${(E.f||'todos')===k}">${n}</button>`).join('')}</div><button class="btn s" data-e="invadd" style="margin:0 0 8px">➕ Agregar prenda</button><p class="mu" style="margin:6px 0 10px">Usa − cuando salga una prenda y + cuando entre.</p>`+'<input id="eq" class="ei" placeholder="Buscar…" value="'+h(E.q)+'"><div id="el" style="margin-top:10px"></div>';
- const f=()=>{$('#el').innerHTML=E.V.filter(v=>vn(v).toLowerCase().includes(E.q.toLowerCase())&&({pocas:v.stock>0&&v.stock<=v.min_stock,agotadas:v.stock<=0,nocost:v.stock>0&&!(v.cost>0)}[E.f]??true)).map(v=>`<div class="card"><div class="rw"><b>${h(vn(v))}</b>${stag(v)}</div><div class="rw" style="margin-top:10px"><div class="eq"><button data-e="stk" data-id="${v.id}" data-d="-1" aria-label="Quitar una">−</button><b>${v.stock}</b><button data-e="stk" data-id="${v.id}" data-d="1" aria-label="Sumar una">+</button></div><div style="display:flex;gap:8px"><button class="btn ghost s" data-e="inv" data-id="${v.id}">✏️ Editar</button><button class="btn danger s" data-e="invdel" data-id="${v.id}">🗑</button></div></div></div>`).join('')||'<p class="mu">Aún no hay prendas. Usa ➕ Agregar prenda o la pestaña Productos.</p>'};
+ $('#eq').insertAdjacentHTML('afterend',`<select id="ecat" class="ei" aria-label="Filtrar por categoría" style="margin-top:8px"><option value="">Todas las categorías</option>${E.C.map(c=>`<option value="${h(c.id)}"${String(c.id)===E.cat?' selected':''}>${h(c.name)}</option>`).join('')}</select>`);
+ $('#ecat').onchange=e=>{E.cat=e.target.value;f()};
+ const cid=v=>String(v.products?.category_id??''),card=v=>`<div class="card"><div class="rw"><b>${h(vn(v))}</b>${stag(v)}</div><div class="rw" style="margin-top:10px"><div class="eq"><button data-e="stk" data-id="${v.id}" data-d="-1" aria-label="Quitar una">−</button><b>${v.stock}</b><button data-e="stk" data-id="${v.id}" data-d="1" aria-label="Sumar una">+</button></div><div style="display:flex;gap:8px"><button class="btn ghost s" data-e="inv" data-id="${v.id}">✏️ Editar</button><button class="btn danger s" data-e="invdel" data-id="${v.id}">🗑</button></div></div></div>`;
+ const f=()=>{const L=E.V.filter(v=>vn(v).toLowerCase().includes(E.q.toLowerCase())&&({pocas:v.stock>0&&v.stock<=v.min_stock,agotadas:v.stock<=0,nocost:v.stock>0&&!(v.cost>0)}[E.f]??true)).filter(v=>!E.cat||cid(v)===E.cat);
+  const G=E.C.map(c=>[c.name,L.filter(v=>cid(v)===String(c.id))]);
+  G.push(['Sin categoría',L.filter(v=>!E.C.some(c=>String(c.id)===cid(v)))]);
+  $('#el').innerHTML=G.filter(g=>g[1].length).map(([n,l])=>`<h2 style="margin:16px 0 8px">${h(n)} · ${sum(l,v=>v.stock)} und.</h2>`+l.map(card).join('')).join('')||'<p class="mu">No hay prendas con este filtro.</p>'};
  $('#eq').oninput=e=>{E.q=e.target.value;f()};f();
 };
 
@@ -340,13 +346,15 @@ const A={
  stk:async b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;const d=+b.dataset.d;if(v.stock+d<0)return;
   v.stock+=d;X.inventario();
   const r=await sb.from('product_variants').update({stock:v.stock}).eq('id',v.id);if(r.error){toast(r.error.message,1);reload()}},
- inv:b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;open(`<h2>Editar prenda</h2><p class="mu" style="margin:-4px 0 10px">${h(v.products?.name||'Producto')}</p><div class="e2"><label>Talla<input id="iz" value="${h(v.size)}"></label><label>Color<input id="ik" value="${h(v.color)}"></label></div><div class="e2"><label>Precio de venta (S/)<input id="ip" type="number" step="0.01" min="0" inputmode="decimal" value="${v.price}"></label><label>Costo (S/)<input id="ic" type="number" step="0.01" min="0" inputmode="decimal" value="${v.cost}"></label></div><div class="e2"><label>Stock<input id="is" type="number" min="0" inputmode="numeric" value="${v.stock}"></label><label>Stock mínimo<input id="im" type="number" min="0" inputmode="numeric" value="${v.min_stock}"></label></div><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" data-e="invs" data-id="${v.id}">Guardar</button></div>`)},
+ inv:b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;open(`<h2>Editar prenda</h2><p class="mu" style="margin:-4px 0 10px">${h(v.products?.name||'Producto')}</p><div class="e2"><label>Talla<input id="iz" value="${h(v.size)}"></label><label>Color<input id="ik" value="${h(v.color)}"></label></div><div class="e2"><label>Precio de venta (S/)<input id="ip" type="number" step="0.01" min="0" inputmode="decimal" value="${v.price}"></label><label>Costo (S/)<input id="ic" type="number" step="0.01" min="0" inputmode="decimal" value="${v.cost}"></label></div><div class="e2"><label>Stock<input id="is" type="number" min="0" inputmode="numeric" value="${v.stock}"></label><label>Stock mínimo<input id="im" type="number" min="0" inputmode="numeric" value="${v.min_stock}"></label></div><label>Categoría<select id="icat">${E.C.map(c=>`<option value="${h(c.id)}"${String(c.id)===String(v.products?.category_id)?' selected':''}>${h(c.name)}</option>`).join('')}</select></label><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" data-e="invs" data-id="${v.id}">Guardar</button></div>`)},
  invs:async b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;
   const size=$('#iz').value.trim(),color=$('#ik').value.trim(),price=+$('#ip').value;
   if(!size)return toast('Escribe la talla.',1);if(!color)return toast('Escribe el color.',1);if(!(price>0))return toast('Escribe el precio de venta.',1);
   if(E.V.some(x=>x.id!==v.id&&x.product_id===v.product_id&&nk(x.size)===nk(size)&&nk(x.color)===nk(color)))return toast('Ya existe esa talla y color en este producto.',1);
   const row={size,color,price,stock:Math.max(0,parseInt($('#is').value)||0),cost:Math.max(0,+$('#ic').value||0),min_stock:Math.max(0,parseInt($('#im').value)||0)};
   if(nk(color)!==nk(v.color)&&typeof hexOf==='function')row.color_hex=hexOf(color);
+  const cat=$('#icat').value;
+  if(cat&&cat!==String(v.products?.category_id)&&!await ok(sb.from('products').update({category_id:cat}).eq('id',v.product_id)))return;
   if(await ok(sb.from('product_variants').update(row).eq('id',v.id),'Guardado')){dg.close();reload()}},
  invdel:async b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;
   if(!await ask('¿Eliminar esta prenda?',`«${h(vn(v))}» se quita del inventario y de la tienda${v.stock>0?` (tiene ${v.stock} en stock)`:''}. Los pedidos anteriores se conservan.`,'Sí, eliminar'))return;
