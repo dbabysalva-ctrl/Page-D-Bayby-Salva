@@ -207,6 +207,10 @@ button,[role="button"],.chip{-webkit-user-select:none;user-select:none;-webkit-t
 .vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .wrapc{flex-wrap:wrap;overflow:visible;padding-bottom:0}
 .cb .rw input{margin-top:0}
+.imgs span{width:88px}.imgs img{width:88px;height:88px}.imgs select{display:block;width:88px!important;margin-top:4px}
+.imgs .st{bottom:auto;top:64px;min-height:0}
+.g2>label{min-width:0}.g2 input{width:100%;box-sizing:border-box}
+body.emb>:not(dialog):not(#toast){display:none!important}
 </style>
 </head>
 <body>
@@ -258,7 +262,9 @@ function shell(){
   try{if(!localStorage.getItem('dbs_help')){localStorage.setItem('dbs_help','1');help()}}catch(e){}
 }
 function help(){dlg.innerHTML=`<div class="sh"><button class="x" data-act="close" aria-label="Cerrar">×</button><h2>Cómo usar tu panel</h2><p><b>Pedidos:</b> revisa las capturas de pago y avanza cada pedido.</p><p><b>Productos y Categorías:</b> lo que se ve en tu tienda.</p><p><b>Ajustes:</b> Yape, WhatsApp y envíos.</p><p><b>Ventas, gastos y stock</b> ahora están en <a href="/erp">Mi negocio</a>.</p><button class="btn full" data-act="close">Entendido</button></div>`;dlg.showModal()}
-function go(){document.body.dataset.tab=T;({orders,products,categories,settings,})[T]()}
+const QS=new URLSearchParams(location.search),EMB=QS.has('embed');let embOn=false;
+async function embed(){if(embOn)return;embOn=true;document.body.classList.add('emb');await products();QS.get('p')?openProd(QS.get('p')):newProd()}
+function go(){if(EMB)return embed();if(T==='products')return location.assign('/erp#inventario');document.body.dataset.tab=T;({orders,products,categories,settings,})[T]()}
 async function badge(){const r=await sb.from('orders').select('id',{count:'exact',head:true}).eq('status','comprobante_recibido');const b=$('#bg');if(b){b.textContent=r.count||0;b.hidden=!r.count}}
 
 /* ---------- PEDIDOS ---------- */
@@ -307,7 +313,7 @@ async function products(){
     return `<button class="pcard" data-act="editp" data-id="${x.id}" data-n="${esc(x.name.toLowerCase())}"><span class="th">${im?`<img src="${esc(im.url)}" alt="" loading="lazy">`:'🧸'}</span><b>${esc(x.name)}</b><span class="mu">${pr.length?money(Math.min(...pr))+(Math.max(...pr)>Math.min(...pr)?' – '+money(Math.max(...pr)):''):'Sin precio'}</span><span class="bd ${bd[1]}">${bd[0]}</span></button>`};
   $('#v').innerHTML=`<div class="rw"><h1>Productos</h1><button class="btn" data-act="newp">+ Nuevo</button></div>`+(PR.length?`<input type="search" id="q" placeholder="Buscar producto…" aria-label="Buscar producto" style="margin-bottom:14px"><div class="pg" id="pg">${PR.map(card).join('')}</div>`:`<div class="empty"><b>Aún no tienes productos</b>Crea el primero: ponle nombre, sube fotos y agrega sus tallas y colores.<br><br><button class="btn" data-act="newp">Crear mi primer producto</button></div>`);
 }
-function newProd(){dlg.innerHTML=`<form class="sh" id="np"><button type="button" class="x" data-act="close" aria-label="Cerrar">×</button><h2>Nuevo producto</h2><label>Nombre<input name="n" required placeholder="Ej: Ropón de jacquard"></label><label>Categoría<select name="c">${CAT.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><p class="mu">En el siguiente paso subes las fotos y agregas tallas, colores, precio y stock.</p><button class="btn full">Crear y continuar</button></form>`;dlg.showModal()}
+function newProd(){dlg.innerHTML=`<form class="sh" id="np"><button type="button" class="x" data-act="close" aria-label="Cerrar">×</button><h2>Nuevo producto</h2><label>Nombre<input name="n" required placeholder="Ej: Ropón de jacquard"></label><label>Categoría<select name="c">${CAT.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><p class="mu">En el siguiente paso subes las fotos y agregas tallas, colores, precio y stock. Empieza oculto: cuando esté listo, marca «Visible en la tienda».</p><button class="btn full">Crear y continuar</button></form>`;dlg.showModal()}
 
 /* ---------- Tallas y colores: prenda por prenda ---------- */
 const TALLAS=['RN','0-3 m','3-6 m','6-9 m','9-12 m','12-18 m','18-24 m','2 años','3 años','4 años'];
@@ -328,7 +334,7 @@ function cbHtml(x){
   <div class="chips wrapc" id="cb-sz" role="group" aria-label="Tallas">${TALLAS.map(s=>`<button type="button" class="chip" data-act="csz" data-s="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('')}</div>
   <div class="rw" style="margin-top:8px"><input id="cb-os" placeholder="Otra talla (ej: 5 años)" aria-label="Otra talla"><button type="button" class="btn ghost s" data-act="cadd">Añadir</button></div>
   <div class="cbs"><span class="cbn">3</span><b>Precio y stock</b></div>
-  <div class="g2"><label style="margin-top:0">Precio S/<input id="ap" type="number" inputmode="decimal" step="0.01" min="0" value="${vs.length?vs[vs.length-1].price:''}"></label><label style="margin-top:0">Stock de cada talla<input id="ast" type="number" inputmode="numeric" min="0" value="5"></label></div>
+  <div class="g2"><label style="margin-top:0">Precio S/<input id="ap" type="number" inputmode="decimal" step="0.01" min="0" value="${vs.length?vs[vs.length-1].price:''}"></label><label style="margin-top:0">Stock de cada talla<input id="ast" type="number" inputmode="numeric" min="0" value="5"></label><label>Costo S/<input id="acost" type="number" inputmode="decimal" step="0.01" min="0" value="${vs.length?vs[vs.length-1].cost||'':''}"></label><label>Avisar si quedan<input id="amin" type="number" inputmode="numeric" min="0" value="1"></label></div>
   <button class="btn full" style="margin-top:14px" data-act="addv" id="cb-go" disabled>Agregar</button></div>`;
 }
 function cbCount(){
@@ -362,11 +368,13 @@ function cbInit(){
 }
 async function openProd(id){
   const r=await ok(sb.from('products').select('*,product_variants(*),product_images(*)').eq('id',id).single());if(!r)return;const x=r.data,im=[...x.product_images].sort((a,b)=>a.sort_order-b.sort_order);
+  const old=dlg.querySelector('.sh[data-id="'+x.id+'"]'),keep=old?['pn','pcat','pds','pa','pf'].map(i=>{const e=old.querySelector('#'+i);return e&&[i,e.type==='checkbox'?'checked':'value',e.type==='checkbox'?e.checked:e.value,e.type==='checkbox'?e.checked!==e.defaultChecked:e.tagName==='SELECT'?!e.selectedOptions[0]?.defaultSelected:e.value!==e.defaultValue]}).filter(k=>k&&k[3]):[];
+  queueMicrotask(()=>keep.forEach(([i,p,v])=>{const e=dlg.querySelector('#'+i);if(e)e[p]=v}));
   dlg.innerHTML=`<div class="sh" data-id="${x.id}"><button class="x" data-act="close" aria-label="Cerrar">×</button><h2>Editar producto</h2>
   <label>Nombre<input id="pn" value="${esc(x.name)}"></label><label>Categoría<select id="pcat">${CAT.map(c=>`<option value="${c.id}" ${c.id===x.category_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label>Descripción<input id="pds" value="${esc(x.description||'')}" placeholder="Material, detalles…"></label>
   <label class="ck"><input type="checkbox" id="pa" ${x.is_active?'checked':''}> Visible en la tienda</label><label class="ck"><input type="checkbox" id="pf" ${x.is_featured?'checked':''}> Destacado (sale en el menú de la tienda)</label>
   <button class="btn full" style="margin-top:12px" data-act="savep">Guardar datos</button>
-  <div class="blk"><h3>Fotos</h3><p class="mu" style="margin:0">La primera es la principal. La segunda aparece al pasar el cursor.</p><div class="imgs">${im.map((i,k)=>`<span><img src="${esc(i.url)}" alt="">${k?`<button class="st" data-act="mainimg" data-i="${i.id}">Principal</button>`:''}<button class="xx" data-act="dimg" data-i="${i.id}" aria-label="Quitar foto">×</button><select data-act="imgcol" data-i="${i.id}" aria-label="Color de la foto ${k+1}" style="width:76px;padding:4px;font-size:.75rem"><option value="">Color…</option>${[...new Set(x.product_variants.map(y=>y.color))].map(c=>`<option ${c===i.variant_color?'selected':''}>${esc(c)}</option>`).join('')}</select></span>`).join('')}<label class="up">+ Subir fotos<input type="file" accept="image/*" multiple hidden data-act="upimg"></label></div></div>
+  <div class="blk"><h3>Fotos</h3><p class="mu" style="margin:0">La primera es la principal.</p><div class="imgs">${im.map((i,k)=>`<span><img src="${esc(i.url)}" alt="">${k?`<button class="st" data-act="mainimg" data-i="${i.id}">Principal</button>`:''}<button class="xx" data-act="dimg" data-i="${i.id}" aria-label="Quitar foto">×</button><select data-act="imgcol" data-i="${i.id}" aria-label="Color de la foto ${k+1}" style="width:76px;padding:4px;font-size:.75rem"><option value="">Color…</option>${[...new Set(x.product_variants.map(y=>y.color))].map(c=>`<option ${c===i.variant_color?'selected':''}>${esc(c)}</option>`).join('')}</select></span>`).join('')}<label class="up">+ Subir fotos<input type="file" accept="image/*" multiple hidden data-act="upimg"></label></div></div>
   <div class="blk"><h3>Tallas y colores</h3>${x.product_variants.length?[...x.product_variants].sort((a,b)=>a.size.localeCompare(b.size)).map(y=>`<div class="vr" data-id="${y.id}"><div class="vt"><span class="dot" style="background:${y.color_hex||'#ddd'}"></span><b>${esc(y.size)} · ${esc(y.color)}</b>${y.stock===0?'<span class="bd err">Agotado</span>':y.stock<=2?'<span class="bd warn">Pocas</span>':''}</div><div class="g3"><label>Precio S/<input name="price" type="number" step="0.01" min="0" value="${y.price}"></label><label>Stock<input name="stock" type="number" min="0" value="${y.stock}"></label><label>Color<input name="hex" type="color" value="${y.color_hex||'#dddddd'}"></label></div><div class="rw wr" style="margin-top:10px"><button class="btn s" data-act="svar">Guardar</button><button class="btn ghost s" data-act="dvar">Borrar</button></div></div>`).join(''):'<p class="mu">Todavía no tiene tallas ni colores, y sin ellos no se muestra en la tienda.</p>'}
   ${cbHtml(x)}</div>
   <button class="btn danger full" style="margin-top:18px" data-act="delp">Eliminar producto</button></div>`;
@@ -418,7 +426,7 @@ document.addEventListener('click',async e=>{
     if(p===''||+p<0)return toast('Escribe el precio.',1);
     const hex=CB.picked?CB.hex:hexOf(name);
     const ex=await ok(sb.from('product_variants').select('size,color').eq('product_id',pid));if(!ex)return;
-    const rows=sizes.filter(s=>!ex.data.some(x=>x.size===s&&String(x.color).toLowerCase()===name.toLowerCase())).map(s=>({product_id:pid,size:s,color:name,color_hex:hex,price:+p,stock}));
+    const rows=sizes.filter(s=>!ex.data.some(x=>x.size===s&&String(x.color).toLowerCase()===name.toLowerCase())).map(s=>({product_id:pid,size:s,color:name,color_hex:hex,price:+p,stock,cost:Math.max(0,+$('#acost').value||0),min_stock:Math.max(0,parseInt($('#amin').value)||0)}));
     if(!rows.length)return toast('Esas tallas ya existen en ese color.',1);
     if(await ok(sb.from('product_variants').insert(rows),rows.length+(rows.length===1?' talla agregada':' tallas agregadas')))openProd(pid)}
   else if(a==='csz'){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));cbCount()}
@@ -450,11 +458,11 @@ document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
   if(f.id==='lg'){const r=await sb.auth.signInWithPassword({email:d.e.trim().toLowerCase(),password:d.p});if(r.error){console.error(r.error);return login('No pudimos entrar: '+esc(r.error.message))}boot()}
   else if(f.id==='nc'){const m=await sb.from('categories').select('sort_order').order('sort_order',{ascending:false}).limit(1);if(await ok(sb.from('categories').insert({name:d.n.trim(),slug:slug(d.n),sort_order:(m.data?.[0]?.sort_order||0)+1,is_active:true}),'Categoría creada')){dlg.close();categories()}}
-  else if(f.id==='np'){const r=await ok(sb.from('products').insert({name:d.n.trim(),slug:slug(d.n),category_id:d.c,is_active:true}).select('id').single(),'Producto creado');if(r)openProd(r.data.id)}
+  else if(f.id==='np'){const r=await ok(sb.from('products').insert({name:d.n.trim(),slug:slug(d.n),category_id:d.c,is_active:false}).select('id').single(),'Producto creado');if(r)openProd(r.data.id)}
   else if(f.id==='ss'){await ok(sb.from('store_settings').update({yape_number:d.yape_number.trim(),yape_holder:d.yape_holder.trim(),plin_number:d.plin_number.trim()||null,whatsapp:d.whatsapp.trim(),reservation_hours:parseInt(d.reservation_hours)||24}).eq('id',1),'Ajustes guardados')}
   else if(f.id==='nz'){if(await ok(sb.from('shipping_zones').insert({name:d.n.trim(),cost:+d.c,free_over:d.f===''?null:+d.f,is_active:true}),'Zona agregada'))settings()}
 });
-dlg.addEventListener('close',()=>{if(T==='products')products()});
+dlg.addEventListener('close',()=>{if(EMB){if(!dlg.open)parent.postMessage('pf-close',location.origin);return}if(T==='products')products()});
 boot();
 </script>
 <script src="/pwa.js" defer></script>

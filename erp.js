@@ -1,7 +1,7 @@
 /* D’Baby Salva · ERP v2 — se carga desde admin.html y usa su sesión de Supabase (sb). */
 (()=>{
 const COMPRA='Compra de mercadería';
-const E={sec:'resumen',cat:'',per:'7d',mk:'venta',mes:new Date().toLocaleDateString('sv').slice(0,7),cart:[],q:'',pay:'Efectivo',V:[],S:[],P:[],L:[],W:[],po:null};
+const E={sec:location.hash==='#inventario'?'inventario':'resumen',cat:'',per:'7d',mk:'venta',mes:new Date().toLocaleDateString('sv').slice(0,7),cart:[],q:'',pay:'Efectivo',V:[],S:[],P:[],L:[],W:[],po:null};
 const m=n=>'S/ '+(+n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
@@ -123,15 +123,22 @@ function vcart(){
 
 X.inventario=()=>{
  const ag=E.V.filter(v=>v.stock<=0).length,po=E.V.filter(v=>v.stock>0&&v.stock<=v.min_stock).length;
- $('#es').innerHTML=`<div class="eseg">${[['todos','📦 '+E.V.length+' prendas'],['pocas','⚠️ '+po+' con pocas'],['agotadas','⛔ '+ag+' agotadas']].map(([k,n])=>`<button data-e="inf" data-k="${k}" aria-pressed="${(E.f||'todos')===k}">${n}</button>`).join('')}</div><button class="btn s" data-e="invadd" style="margin:0 0 8px">➕ Agregar prenda</button><p class="mu" style="margin:6px 0 10px">Usa − cuando salga una prenda y + cuando entre.</p>`+'<input id="eq" class="ei" placeholder="Buscar…" value="'+h(E.q)+'"><div id="el" style="margin-top:10px"></div>';
- $('#eq').insertAdjacentHTML('afterend',`<select id="ecat" class="ei" aria-label="Filtrar por categoría" style="margin-top:8px"><option value="">Todas las categorías</option>${E.C.map(c=>`<option value="${h(c.id)}"${String(c.id)===E.cat?' selected':''}>${h(c.name)}</option>`).join('')}</select>`);
- $('#ecat').onchange=e=>{E.cat=e.target.value;f()};
- const cid=v=>String(v.products?.category_id??''),card=v=>`<div class="card"><div class="rw"><b>${h(vn(v))}</b>${stag(v)}</div><div class="rw" style="margin-top:10px"><div class="eq"><button data-e="stk" data-id="${v.id}" data-d="-1" aria-label="Quitar una">−</button><b>${v.stock}</b><button data-e="stk" data-id="${v.id}" data-d="1" aria-label="Sumar una">+</button></div><div style="display:flex;gap:8px"><button class="btn ghost s" data-e="inv" data-id="${v.id}">✏️ Editar</button><button class="btn danger s" data-e="invdel" data-id="${v.id}">🗑</button></div></div></div>`;
- const f=()=>{const L=E.V.filter(v=>vn(v).toLowerCase().includes(E.q.toLowerCase())&&({pocas:v.stock>0&&v.stock<=v.min_stock,agotadas:v.stock<=0,nocost:v.stock>0&&!(v.cost>0)}[E.f]??true)).filter(v=>!E.cat||cid(v)===E.cat);
-  const G=E.C.map(c=>[c.name,L.filter(v=>cid(v)===String(c.id))]);
-  G.push(['Sin categoría',L.filter(v=>!E.C.some(c=>String(c.id)===cid(v)))]);
-  $('#el').innerHTML=G.filter(g=>g[1].length).map(([n,l])=>`<h2 style="margin:16px 0 8px">${h(n)} · ${sum(l,v=>v.stock)} und.</h2>`+l.map(card).join('')).join('')||'<p class="mu">No hay prendas con este filtro.</p>'};
- $('#eq').oninput=e=>{E.q=e.target.value;f()};f();
+ E.open??=new Set();
+ const paint=()=>{
+  const po=E.V.filter(v=>v.stock>0&&v.stock<=v.min_stock).length,ag=E.V.filter(v=>v.stock<=0).length;
+  $('#es').innerHTML=`<div class="eseg">${[['todos','📦 '+E.P.length+(E.P.length===1?' producto':' productos')],['pocas','⚠️ '+po+' con pocas'],['agotadas','⛔ '+ag+' agotadas']].map(([k,n])=>`<button data-e="inf" data-k="${k}" aria-pressed="${(E.f||'todos')===k}">${n}</button>`).join('')}</div><button class="btn s" data-e="pedit" style="margin:0 0 8px;width:100%">➕ Agregar producto</button><p class="mu" style="margin:6px 0 10px">Toca un producto para ver sus tallas y colores.</p><input id="eq" class="ei" type="search" aria-label="Buscar" placeholder="Buscar nombre, talla o color…" value="${h(E.q)}"><select id="ecat" class="ei" aria-label="Filtrar por categoría" style="margin-top:8px"><option value="">Todas las categorías</option>${E.C.map(c=>`<option value="${h(c.id)}"${String(c.id)===E.cat?' selected':''}>${h(c.name)}</option>`).join('')}</select><div id="el" style="margin-top:10px"></div>`;
+  $('#eq').oninput=e=>{E.q=e.target.value;list()};$('#ecat').onchange=e=>{E.cat=e.target.value;list()};list()};
+ const test={pocas:v=>v.stock>0&&v.stock<=v.min_stock,agotadas:v=>v.stock<=0,nocost:v=>v.stock>0&&!(v.cost>0)};
+ const row=v=>`<div class="pv"><div class="rw"><b>${h(v.size)} · ${h(v.color)}</b>${stag(v)}</div><div class="rw"><div class="eq"><button data-e="stk" data-id="${v.id}" data-d="-1" aria-label="Quitar una">−</button><b>${v.stock}</b><button data-e="stk" data-id="${v.id}" data-d="1" aria-label="Sumar una">+</button></div><div class="pa"><button class="btn ghost s" data-e="inv" data-id="${v.id}">✏️ Editar</button><button class="btn danger s" data-e="invdel" data-id="${v.id}" aria-label="Eliminar esta talla">🗑</button></div></div></div>`;
+ const list=()=>{const q=nk(E.q),t=test[E.f];
+  const L=E.P.map(p=>{const all=E.V.filter(v=>v.product_id===p.id),byName=nk(p.name).includes(q);
+    return{p,all,vs:all.filter(v=>(byName||nk(v.size+' '+v.color).includes(q))&&(!t||t(v))),byName}})
+   .filter(x=>(!E.cat||String(x.p.category_id)===E.cat)&&(x.vs.length||(!t&&!x.all.length&&x.byName)));
+  $('#el').innerHTML=L.map(({p,all,vs})=>{const img=[...p.product_images].sort((a,b)=>a.sort_order-b.sort_order)[0],pr=all.map(v=>+v.price);
+   return`<details class="card pd" data-p="${p.id}"${E.open.has(p.id)||t||q?' open':''}><summary><span class="ph">${img?`<img src="${h(img.url)}" alt="" loading="lazy">`:'🧸'}</span><span class="pi"><b>${h(p.name)}</b><small>${all.length?m(Math.min(...pr))+' · '+sum(all,v=>v.stock)+' und.':'Faltan tallas y colores'}</small><small>${p.is_active?'🟢 En la tienda':'⚪ Oculto'}</small></span></summary>${vs.map(row).join('')}<button class="btn ghost" style="width:100%;margin-top:10px" data-e="pedit" data-id="${p.id}">Editar producto, fotos y tallas</button></details>`}).join('')||'<p class="mu">No hay productos con este filtro.</p>';
+  $('#el').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(!E.q&&!t)E.open[d.open?'add':'delete'](d.dataset.p)})};
+ if(E.P)paint();else $('#es').innerHTML='<p class="mu">Cargando productos…</p>';
+ sb.from('products').select('id,name,category_id,is_active,product_images(url,sort_order)').order('name').then(r=>{if(E.sec!=='inventario')return;if(r.error)return toast(r.error.message,1);if(JSON.stringify(E.P)===JSON.stringify(r.data))return;E.P=r.data;paint()});
 };
 
 X.compras=()=>{
@@ -346,7 +353,12 @@ const A={
  stk:async b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;const d=+b.dataset.d;if(v.stock+d<0)return;
   v.stock+=d;X.inventario();
   const r=await sb.from('product_variants').update({stock:v.stock}).eq('id',v.id);if(r.error){toast(r.error.message,1);reload()}},
- inv:b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;open(`<h2>Editar prenda</h2><p class="mu" style="margin:-4px 0 10px">${h(v.products?.name||'Producto')}</p><div class="e2"><label>Talla<input id="iz" value="${h(v.size)}"></label><label>Color<input id="ik" value="${h(v.color)}"></label></div><div class="e2"><label>Precio de venta (S/)<input id="ip" type="number" step="0.01" min="0" inputmode="decimal" value="${v.price}"></label><label>Costo (S/)<input id="ic" type="number" step="0.01" min="0" inputmode="decimal" value="${v.cost}"></label></div><div class="e2"><label>Stock<input id="is" type="number" min="0" inputmode="numeric" value="${v.stock}"></label><label>Stock mínimo<input id="im" type="number" min="0" inputmode="numeric" value="${v.min_stock}"></label></div><label>Categoría<select id="icat">${E.C.map(c=>`<option value="${h(c.id)}"${String(c.id)===String(v.products?.category_id)?' selected':''}>${h(c.name)}</option>`).join('')}</select></label><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" data-e="invs" data-id="${v.id}">Guardar</button></div>`)},
+ pedit:b=>{const d=document.createElement('dialog');d.className='pf';
+  d.innerHTML=`<button class="btn ghost s">← Volver</button><iframe title="Producto" src="/admin?embed=1${b.dataset.id?'&p='+encodeURIComponent(b.dataset.id):''}"></iframe>`;
+  const msg=e=>{if(e.origin===location.origin&&e.data==='pf-close'&&e.source===d.querySelector('iframe').contentWindow)d.close()};
+  addEventListener('message',msg);d.querySelector('button').onclick=()=>d.close();
+  d.onclose=()=>{removeEventListener('message',msg);d.remove();reload()};document.body.append(d);d.showModal()},
+inv:b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;open(`<h2>Editar prenda</h2><p class="mu" style="margin:-4px 0 10px">${h(v.products?.name||'Producto')}</p><div class="e2"><label>Talla<input id="iz" value="${h(v.size)}"></label><label>Color<input id="ik" value="${h(v.color)}"></label></div><div class="e2"><label>Precio de venta (S/)<input id="ip" type="number" step="0.01" min="0" inputmode="decimal" value="${v.price}"></label><label>Costo (S/)<input id="ic" type="number" step="0.01" min="0" inputmode="decimal" value="${v.cost}"></label></div><div class="e2"><label>Stock<input id="is" type="number" min="0" inputmode="numeric" value="${v.stock}"></label><label>Stock mínimo<input id="im" type="number" min="0" inputmode="numeric" value="${v.min_stock}"></label></div><label>Categoría<select id="icat">${E.C.map(c=>`<option value="${h(c.id)}"${String(c.id)===String(v.products?.category_id)?' selected':''}>${h(c.name)}</option>`).join('')}</select></label><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" data-e="invs" data-id="${v.id}">Guardar</button></div>`)},
  invs:async b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;
   const size=$('#iz').value.trim(),color=$('#ik').value.trim(),price=+$('#ip').value;
   if(!size)return toast('Escribe la talla.',1);if(!color)return toast('Escribe el color.',1);if(!(price>0))return toast('Escribe el precio de venta.',1);
