@@ -228,7 +228,7 @@ const HEX={blanco:'#ffffff',crema:'#f5ecd8',beige:'#e8d9bd',rosa:'#f6b8cf',celes
 const hexOf=n=>{const k=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return HEX[k]||(Object.entries(HEX).find(([w])=>k.includes(w))||[])[1]||'#dddddd'};
 const STS={comprobante_recibido:['Por revisar','info'],pendiente_pago:['Esperando pago','warn'],pagado:['Pagado','ok'],preparando:['Preparando','info'],enviado:['En camino','ok'],entregado:['Entregado','ok'],cancelado:['Cancelado','err']};
 const FIL=[['comprobante_recibido','Por revisar'],['pendiente_pago','Esperando pago'],['pagado','Por preparar'],['preparando','Preparando'],['enviado','En camino'],['entregado','Entregados'],['cancelado','Cancelados'],['all','Todos']];
-let T='orders',O=[],OF=null,PR=[],CAT=[];
+let T='orders',O=[],OF=null,PR=[],CAT=[],SUP=[],SUPSEL=null;
 
 function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=(bad?'bad ':'')+'show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className=bad?'bad':'',3600)}
 // Reduce la foto antes de subirla (máx. lado largo, WebP/JPEG). Si algo falla, devuelve la original.
@@ -306,14 +306,14 @@ async function orders(fetch=true){
 /* ---------- PRODUCTOS ---------- */
 async function products(){
   $('#v').innerHTML='<p class="mu">Cargando productos…</p>';
-  const [c,p]=await Promise.all([ok(sb.from('categories').select('id,name').order('sort_order')),ok(sb.from('products').select('*,product_variants(*),product_images(*)').order('created_at',{ascending:false}))]);
-  if(!c||!p)return;CAT=c.data;PR=p.data;
+  const [c,p,sp]=await Promise.all([ok(sb.from('categories').select('id,name').order('sort_order')),ok(sb.from('products').select('*,product_variants(*),product_images(*)').order('created_at',{ascending:false})),sb.from('suppliers').select('id,name').order('name')]);
+  if(!c||!p)return;CAT=c.data;PR=p.data;SUP=sp.data||[];if(SUPSEL===null)SUPSEL=QS.has('buy')?'?':'';
   const card=x=>{const vs=x.product_variants,tot=vs.reduce((a,y)=>a+y.stock,0),im=[...x.product_images].sort((a,b)=>a.sort_order-b.sort_order)[0],pr=vs.map(y=>+y.price);
     const bd=!x.is_active?['Oculto','gr']:!vs.length?['Faltan tallas y colores','warn']:tot===0?['Agotado','err']:tot<=3?['Pocas unidades','warn']:['En stock: '+tot,'ok'];
     return `<button class="pcard" data-act="editp" data-id="${x.id}" data-n="${esc(x.name.toLowerCase())}"><span class="th">${im?`<img src="${esc(im.url)}" alt="" loading="lazy">`:'🧸'}</span><b>${esc(x.name)}</b><span class="mu">${pr.length?money(Math.min(...pr))+(Math.max(...pr)>Math.min(...pr)?' – '+money(Math.max(...pr)):''):'Sin precio'}</span><span class="bd ${bd[1]}">${bd[0]}</span></button>`};
   $('#v').innerHTML=`<div class="rw"><h1>Productos</h1><button class="btn" data-act="newp">+ Nuevo</button></div>`+(PR.length?`<input type="search" id="q" placeholder="Buscar producto…" aria-label="Buscar producto" style="margin-bottom:14px"><div class="pg" id="pg">${PR.map(card).join('')}</div>`:`<div class="empty"><b>Aún no tienes productos</b>Crea el primero: ponle nombre, sube fotos y agrega sus tallas y colores.<br><br><button class="btn" data-act="newp">Crear mi primer producto</button></div>`);
 }
-function newProd(){dlg.innerHTML=`<form class="sh" id="np"><button type="button" class="x" data-act="close" aria-label="Cerrar">×</button><h2>Nuevo producto</h2><label>Nombre<input name="n" required placeholder="Ej: Ropón de jacquard"></label><label>Categoría<select name="c">${CAT.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><p class="mu">En el siguiente paso subes las fotos y agregas tallas, colores, precio y stock. Empieza oculto: cuando esté listo, marca «Visible en la tienda».</p><button class="btn full">Crear y continuar</button></form>`;dlg.showModal()}
+function newProd(){dlg.innerHTML=`<form class="sh" id="np"><button type="button" class="x" data-act="close" aria-label="Cerrar">×</button><h2>Nuevo producto</h2><label>Nombre<input name="n" list="npl" autocomplete="off" required placeholder="Ej: Ropón de jacquard"></label><datalist id="npl">${PR.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist><p class="mu" style="margin:4px 0 0">¿Ya la tienes? Elige su nombre y le sumas stock.</p><label>Categoría<select name="c">${CAT.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><p class="mu">En el siguiente paso subes las fotos y agregas tallas, colores, precio, stock y proveedor. Empieza oculto: cuando esté listo, marca «Visible en la tienda».</p><button class="btn full">Crear y continuar</button></form>`;dlg.showModal()}
 
 /* ---------- Tallas y colores: prenda por prenda ---------- */
 const TALLAS=['RN','0-3 m','3-6 m','6-9 m','9-12 m','12-18 m','18-24 m','2 años','3 años','4 años'];
@@ -335,6 +335,9 @@ function cbHtml(x){
   <div class="rw" style="margin-top:8px"><input id="cb-os" placeholder="Otra talla (ej: 5 años)" aria-label="Otra talla"><button type="button" class="btn ghost s" data-act="cadd">Añadir</button></div>
   <div class="cbs"><span class="cbn">3</span><b>Precio y stock</b></div>
   <div class="g2"><label style="margin-top:0">Precio S/<input id="ap" type="number" inputmode="decimal" step="0.01" min="0" value="${vs.length?vs[vs.length-1].price:''}"></label><label style="margin-top:0">Stock de cada talla<input id="ast" type="number" inputmode="numeric" min="0" value="5"></label><label>Costo S/<input id="acost" type="number" inputmode="decimal" step="0.01" min="0" value="${vs.length?vs[vs.length-1].cost||'':''}"></label><label>Avisar si quedan<input id="amin" type="number" inputmode="numeric" min="0" value="1"></label></div>
+  <div class="cbs"><span class="cbn">4</span><b>¿A quién se la compraste?</b></div>
+  <select id="asup" aria-label="Proveedor">${SUPSEL==='?'?'<option value="?">Elige proveedor…</option>':''}<option value=""${SUPSEL===''?' selected':''}>Sin proveedor (no anota gasto)</option>${SUP.map(s=>`<option value="${s.id}"${s.id===SUPSEL?' selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  <div id="abuy"${SUPSEL&&SUPSEL!=='?'?'':' hidden'}><label class="ck"><input type="checkbox" id="arc" checked> Ya tengo la mercadería</label><p class="mu" style="margin:4px 0 0;font-size:.85rem">Se guarda en Compras y anota el gasto (costo × cantidad). Si desmarcas, el stock sube cuando toques Recibir. Si la talla ya existe, se suma a su stock.</p></div>
   <button class="btn full" style="margin-top:14px" data-act="addv" id="cb-go" disabled>Agregar</button></div>`;
 }
 function cbCount(){
@@ -425,10 +428,26 @@ document.addEventListener('click',async e=>{
     if(!sizes.length)return toast('Elige al menos una talla.',1);
     if(p===''||+p<0)return toast('Escribe el precio.',1);
     const hex=CB.picked?CB.hex:hexOf(name);
-    const ex=await ok(sb.from('product_variants').select('size,color').eq('product_id',pid));if(!ex)return;
-    const rows=sizes.filter(s=>!ex.data.some(x=>x.size===s&&String(x.color).toLowerCase()===name.toLowerCase())).map(s=>({product_id:pid,size:s,color:name,color_hex:hex,price:+p,stock,cost:Math.max(0,+$('#acost').value||0),min_stock:Math.max(0,parseInt($('#amin').value)||0)}));
-    if(!rows.length)return toast('Esas tallas ya existen en ese color.',1);
-    if(await ok(sb.from('product_variants').insert(rows),rows.length+(rows.length===1?' talla agregada':' tallas agregadas')))openProd(pid)}
+    const sup=$('#asup').value,cost=Math.max(0,+$('#acost').value||0),rc=$('#arc').checked;
+    if(sup==='?')return toast('Elige a quién se la compraste, o «Sin proveedor».',1);
+    if(sup&&!(stock>0))return toast('Escribe cuántas compraste de cada talla.',1);
+    if(sup&&!(cost>0))return toast('Escribe el costo de cada prenda.',1);
+    if(b.dataset.busy)return;b.dataset.busy='1';
+    try{
+      const ex=await ok(sb.from('product_variants').select('id,size,color').eq('product_id',pid));if(!ex)return;
+      const nz=t=>String(t).trim().toLowerCase(),had=ex.data.filter(x=>nz(x.color)===nz(name)&&sizes.some(z=>nz(z)===nz(x.size)));
+      const rows=sizes.filter(z=>!had.some(x=>nz(x.size)===nz(z))).map(z=>({product_id:pid,size:z,color:name,color_hex:hex,price:+p,stock:sup?0:stock,cost,min_stock:Math.max(0,parseInt($('#amin').value)||0)}));
+      if(!rows.length&&!sup)return toast('Esas tallas ya existen en ese color. Cambia su stock arriba o elige un proveedor para sumar una compra.',1);
+      let ids=had.map(x=>x.id);
+      if(rows.length){const r=await ok(sb.from('product_variants').insert(rows).select('id'),sup?'':rows.length+(rows.length===1?' talla agregada':' tallas agregadas'));if(!r)return;ids=ids.concat(r.data.map(x=>x.id))}
+      if(sup){
+        const c=await ok(sb.from('purchases').insert({supplier_id:sup,total:+(ids.length*stock*cost).toFixed(2)}).select('id').single());if(!c)return;
+        if(!await ok(sb.from('purchase_items').insert(ids.map(v=>({purchase_id:c.data.id,variant_id:v,qty:stock,unit_cost:cost}))))){await sb.from('purchases').update({status:'cancelada'}).eq('id',c.data.id);return}
+        if(!rc)toast('Compra pendiente. Toca Recibir en Compras cuando llegue.');
+        else{const r=await sb.rpc('erp_receive_purchase',{p_id:c.data.id});toast(r.error?'La compra quedó pendiente: tócale Recibir en Compras. '+r.error.message:'Compra guardada ✓ El stock ya subió',!!r.error)}
+      }
+      openProd(pid);
+    }finally{delete b.dataset.busy}}
   else if(a==='csz'){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));cbCount()}
   else if(a==='cadd'){const i=$('#cb-os'),v=i.value.trim();if(!v)return;const g=$('#cb-sz');let c=[...g.children].find(x=>x.dataset.s===v);if(!c){c=document.createElement('button');c.type='button';c.className='chip';c.dataset.act='csz';c.dataset.s=v;c.textContent=v;g.appendChild(c)}c.setAttribute('aria-pressed','true');i.value='';cbCount()}
   else if(a==='cpick'){dlg.querySelectorAll('.cbt button').forEach(x=>x.classList.toggle('on',x===b));cbLoad(+b.dataset.k)}
@@ -442,7 +461,8 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const t=e.target;
-  if(t.id==='sp'){$('#pw').type=t.checked?'text':'password'}
+  if(t.id==='asup'){SUPSEL=t.value;$('#abuy').hidden=!t.value||t.value==='?'}
+  else if(t.id==='sp'){$('#pw').type=t.checked?'text':'password'}
   else if(t.dataset.act==='imgcol'){await ok(sb.from('product_images').update({variant_color:t.value||null}).eq('id',t.dataset.i),'Color de la foto guardado')}
   else if(t.dataset.act==='upcat'&&t.files[0]){toast('Preparando foto…');const f=await shrink(t.files[0],900),cid=t.closest('[data-c]').dataset.c,ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''),path='categories/'+cid+'-'+Date.now()+'.'+ext;toast('Subiendo foto…');const up=await ok(sb.storage.from('product-images').upload(path,f,{contentType:f.type,cacheControl:'31536000'}));if(!up)return;const url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;if(await ok(sb.from('categories').update({image_url:url}).eq('id',cid),'Foto de la categoría actualizada'))categories()}
   else if(t.dataset.act==='upimg'&&t.files.length){
@@ -458,7 +478,7 @@ document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
   if(f.id==='lg'){const r=await sb.auth.signInWithPassword({email:d.e.trim().toLowerCase(),password:d.p});if(r.error){console.error(r.error);return login('No pudimos entrar: '+esc(r.error.message))}boot()}
   else if(f.id==='nc'){const m=await sb.from('categories').select('sort_order').order('sort_order',{ascending:false}).limit(1);if(await ok(sb.from('categories').insert({name:d.n.trim(),slug:slug(d.n),sort_order:(m.data?.[0]?.sort_order||0)+1,is_active:true}),'Categoría creada')){dlg.close();categories()}}
-  else if(f.id==='np'){const r=await ok(sb.from('products').insert({name:d.n.trim(),slug:slug(d.n),category_id:d.c,is_active:false}).select('id').single(),'Producto creado');if(r)openProd(r.data.id)}
+  else if(f.id==='np'){const nn=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim(),hit=PR.find(x=>nn(x.name)===nn(d.n));if(hit){toast('Ya la tienes: súmale stock o más tallas.');return openProd(hit.id)}const r=await ok(sb.from('products').insert({name:d.n.trim(),slug:slug(d.n),category_id:d.c,is_active:false}).select('id').single(),'Producto creado');if(r)openProd(r.data.id)}
   else if(f.id==='ss'){await ok(sb.from('store_settings').update({yape_number:d.yape_number.trim(),yape_holder:d.yape_holder.trim(),plin_number:d.plin_number.trim()||null,whatsapp:d.whatsapp.trim(),reservation_hours:parseInt(d.reservation_hours)||24}).eq('id',1),'Ajustes guardados')}
   else if(f.id==='nz'){if(await ok(sb.from('shipping_zones').insert({name:d.n.trim(),cost:+d.c,free_over:d.f===''?null:+d.f,is_active:true}),'Zona agregada'))settings()}
 });

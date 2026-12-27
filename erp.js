@@ -1,7 +1,7 @@
 /* D’Baby Salva · ERP v2 — se carga desde admin.html y usa su sesión de Supabase (sb). */
 (()=>{
 const COMPRA='Compra de mercadería';
-const E={sec:location.hash==='#inventario'?'inventario':'resumen',cat:'',per:'7d',mk:'venta',mes:new Date().toLocaleDateString('sv').slice(0,7),cart:[],q:'',pay:'Efectivo',V:[],S:[],P:[],L:[],W:[],po:null};
+const E={sec:location.hash==='#inventario'?'inventario':'resumen',cat:'',per:'7d',mk:'venta',mes:new Date().toLocaleDateString('sv').slice(0,7),cart:[],q:'',pay:'Efectivo',V:[],S:[],P:[],L:[],W:[],PR:null};
 const m=n=>'S/ '+(+n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
@@ -126,24 +126,24 @@ X.inventario=()=>{
  E.open??=new Set();
  const paint=()=>{
   const po=E.V.filter(v=>v.stock>0&&v.stock<=v.min_stock).length,ag=E.V.filter(v=>v.stock<=0).length;
-  $('#es').innerHTML=`<div class="eseg">${[['todos','📦 '+E.P.length+(E.P.length===1?' producto':' productos')],['pocas','⚠️ '+po+' con pocas'],['agotadas','⛔ '+ag+' agotadas']].map(([k,n])=>`<button data-e="inf" data-k="${k}" aria-pressed="${(E.f||'todos')===k}">${n}</button>`).join('')}</div><button class="btn s" data-e="pedit" style="margin:0 0 8px;width:100%">➕ Agregar producto</button><p class="mu" style="margin:6px 0 10px">Toca un producto para ver sus tallas y colores.</p><input id="eq" class="ei" type="search" aria-label="Buscar" placeholder="Buscar nombre, talla o color…" value="${h(E.q)}"><select id="ecat" class="ei" aria-label="Filtrar por categoría" style="margin-top:8px"><option value="">Todas las categorías</option>${E.C.map(c=>`<option value="${h(c.id)}"${String(c.id)===E.cat?' selected':''}>${h(c.name)}</option>`).join('')}</select><div id="el" style="margin-top:10px"></div>`;
+  $('#es').innerHTML=`<div class="eseg">${[['todos','📦 '+E.PR.length+(E.PR.length===1?' producto':' productos')],['pocas','⚠️ '+po+' con pocas'],['agotadas','⛔ '+ag+' agotadas']].map(([k,n])=>`<button data-e="inf" data-k="${k}" aria-pressed="${(E.f||'todos')===k}">${n}</button>`).join('')}</div><button class="btn s" data-e="pedit" style="margin:0 0 8px;width:100%">➕ Nuevo producto</button><p class="mu" style="margin:6px 0 10px">Toca un producto para ver sus tallas y colores.</p><input id="eq" class="ei" type="search" aria-label="Buscar" placeholder="Buscar nombre, talla o color…" value="${h(E.q)}"><select id="ecat" class="ei" aria-label="Filtrar por categoría" style="margin-top:8px"><option value="">Todas las categorías</option>${E.C.map(c=>`<option value="${h(c.id)}"${String(c.id)===E.cat?' selected':''}>${h(c.name)}</option>`).join('')}</select><div id="el" style="margin-top:10px"></div>`;
   $('#eq').oninput=e=>{E.q=e.target.value;list()};$('#ecat').onchange=e=>{E.cat=e.target.value;list()};list()};
  const test={pocas:v=>v.stock>0&&v.stock<=v.min_stock,agotadas:v=>v.stock<=0,nocost:v=>v.stock>0&&!(v.cost>0)};
  const row=v=>`<div class="pv"><div class="rw"><b>${h(v.size)} · ${h(v.color)}</b>${stag(v)}</div><div class="rw"><div class="eq"><button data-e="stk" data-id="${v.id}" data-d="-1" aria-label="Quitar una">−</button><b>${v.stock}</b><button data-e="stk" data-id="${v.id}" data-d="1" aria-label="Sumar una">+</button></div><div class="pa"><button class="btn ghost s" data-e="inv" data-id="${v.id}">✏️ Editar</button><button class="btn danger s" data-e="invdel" data-id="${v.id}" aria-label="Eliminar esta talla">🗑</button></div></div></div>`;
  const list=()=>{const q=nk(E.q),t=test[E.f];
-  const L=E.P.map(p=>{const all=E.V.filter(v=>v.product_id===p.id),byName=nk(p.name).includes(q);
+  const L=E.PR.map(p=>{const all=E.V.filter(v=>v.product_id===p.id),byName=nk(p.name).includes(q);
     return{p,all,vs:all.filter(v=>(byName||nk(v.size+' '+v.color).includes(q))&&(!t||t(v))),byName}})
    .filter(x=>(!E.cat||String(x.p.category_id)===E.cat)&&(x.vs.length||(!t&&!x.all.length&&x.byName)));
   $('#el').innerHTML=L.map(({p,all,vs})=>{const img=[...p.product_images].sort((a,b)=>a.sort_order-b.sort_order)[0],pr=all.map(v=>+v.price);
    return`<details class="card pd" data-p="${p.id}"${E.open.has(p.id)||t||q?' open':''}><summary><span class="ph">${img?`<img src="${h(img.url)}" alt="" loading="lazy">`:'🧸'}</span><span class="pi"><b>${h(p.name)}</b><small>${all.length?m(Math.min(...pr))+' · '+sum(all,v=>v.stock)+' und.':'Faltan tallas y colores'}</small><small>${p.is_active?'🟢 En la tienda':'⚪ Oculto'}</small></span></summary>${vs.map(row).join('')}<button class="btn ghost" style="width:100%;margin-top:10px" data-e="pedit" data-id="${p.id}">Editar producto, fotos y tallas</button></details>`}).join('')||'<p class="mu">No hay productos con este filtro.</p>';
   $('#el').querySelectorAll('details').forEach(d=>d.ontoggle=()=>{if(!E.q&&!t)E.open[d.open?'add':'delete'](d.dataset.p)})};
- if(E.P)paint();else $('#es').innerHTML='<p class="mu">Cargando productos…</p>';
- sb.from('products').select('id,name,category_id,is_active,product_images(url,sort_order)').order('name').then(r=>{if(E.sec!=='inventario')return;if(r.error)return toast(r.error.message,1);if(JSON.stringify(E.P)===JSON.stringify(r.data))return;E.P=r.data;paint()});
+ if(E.PR)paint();else $('#es').innerHTML='<p class="mu">Cargando productos…</p>';
+ sb.from('products').select('id,name,category_id,is_active,product_images(url,sort_order)').order('name').then(r=>{if(E.sec!=='inventario')return;if(r.error)return toast(r.error.message,1);if(JSON.stringify(E.PR)===JSON.stringify(r.data))return;E.PR=r.data;paint()});
 };
 
 X.compras=()=>{
- $('#es').innerHTML=`<div class="est"><div><em>1</em><span>Agrega a tu <b>casero</b> o proveedor</span></div><div><em>2</em><span>Cuando compres, anota <b>qué prendas</b> y a qué <b>precio por mayor</b></span></div><div><em>3</em><span>Al guardar, tus <b>prendas suben solas</b></span></div></div>`+
- `<div class="esh"><h2>Compras de mercadería</h2><button class="btn s" data-e="newp">+ Nueva compra</button></div>`+
+ $('#es').innerHTML=`<div class="est"><div><em>1</em><span>Agrega a tu <b>casero</b> o proveedor</span></div><div><em>2</em><span>Toca <b>Nuevo producto</b>, elige la prenda, sus tallas y tu <b>proveedor</b></span></div><div><em>3</em><span>Al guardar, tus <b>prendas suben solas</b></span></div></div>`+
+ `<div class="esh"><h2>Compras de mercadería</h2><button class="btn s" data-e="newp">+ Nuevo producto</button></div>`+
  (()=>{const mk=today().slice(0,7),mc=E.P.filter(p=>p.status==='recibida'&&String(p.created_at).startsWith(mk));
   return `<div class="card"><div class="rw"><span>Compraste este mes</span><b>${m(sum(mc,p=>+p.total||0))}</b></div><div class="mu">${mc.length} compra(s) · ${sum(mc.flatMap(p=>p.purchase_items||[]),i=>i.qty)} prendas</div></div>`})()+
  (E.P.map(p=>`<div class="card"><div class="rw"><b>${h(p.suppliers?.name||'Sin proveedor')}</b><span class="etag ${p.status==='recibida'?'eok':p.status==='cancelada'?'ee':'ew'}">${p.status==='recibida'?'comprada':p.status==='pendiente'?'por recibir':p.status}</span></div><div class="mu">${p.created_at.slice(0,10)} · ${m(p.total)}</div>`+
@@ -284,40 +284,9 @@ function mform(){
  `<label>Fecha<input id="md" type="date" value="${today()}"></label><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" data-e="savem">Guardar</button></div>`);
 }
 const PNEW='__new';
-function pst(){
- const d=E.po.d,PR=[],seen={};
- E.V.forEach(v=>{if(v.product_id&&!seen[v.product_id]){seen[v.product_id]=v.products?.name||'Producto';PR.push({id:v.product_id,n:seen[v.product_id]})}});
- PR.sort((a,b)=>a.n.localeCompare(b.n));
- d.prod=(d.prod===PNEW||seen[d.prod])?d.prod:(PR[0]?.id||PNEW);
- const isN=d.prod===PNEW,VV=isN?[]:E.V.filter(v=>v.product_id===d.prod),SZ=[...new Set(VV.map(v=>v.size))],CL=[...new Set(VV.map(v=>v.color))];
- d.size=isN?PNEW:(d.size===PNEW||SZ.includes(d.size)?d.size:(SZ[0]||PNEW));
- d.color=isN?PNEW:(d.color===PNEW||CL.includes(d.color)?d.color:(CL[0]||PNEW));
- const sv=d.size===PNEW?String(d.sn||'').trim():d.size,cv=d.color===PNEW?String(d.cn||'').trim():d.color,
-  ex=isN||!sv||!cv?null:VV.find(v=>nk(v.size)===nk(sv)&&nk(v.color)===nk(cv));
- return{PR,isN,SZ,CL,sv,cv,ex,pn:isN?String(d.pn||'').trim():(seen[d.prod]||'')}}
-function pod(){
- const p=E.po,d=p.d,t=pst(),opt=(a,sel)=>a.map(x=>`<option value="${h(x)}"${x===sel?' selected':''}>${h(x)}</option>`).join(''),
-  nm=l=>l.v?vn(E.V.find(v=>v.id===l.v)):`${l.nw.pname} · ${l.nw.size} · ${l.nw.color} (nuevo)`;
- open(`<h2>Nueva compra</h2><label>Proveedor<select id="ps">${opts(E.S,s=>s.name,p.s)||'<option value="">(crea un proveedor primero)</option>'}</select></label>`+
- p.l.map((l,i)=>`<div class="rw"><span>${l.q} × ${h(nm(l))} · ${m(l.c)} c/u</span><button class="ib" data-e="pdel" data-i="${i}">×</button></div>`).join('')+
- `<label>Producto<select id="pprod">${t.PR.map(x=>`<option value="${h(x.id)}"${x.id===d.prod?' selected':''}>${h(x.n)}</option>`).join('')}<option value="${PNEW}"${t.isN?' selected':''}>➕ Producto nuevo…</option></select></label>`+
- (t.isN?`<label>Nombre del producto<input id="pn" value="${h(d.pn||'')}" placeholder="Ej. Baby Sanrio"></label><label>Categoría<select id="pcat">${E.C.map(c=>`<option value="${h(c.id)}"${String(c.id)===String(d.pcat)?' selected':''}>${h(c.name)}</option>`).join('')}</select></label>`
-  :`<label>Talla<select id="psz">${opt(t.SZ,d.size)}<option value="${PNEW}"${d.size===PNEW?' selected':''}>➕ Talla nueva…</option></select></label>`)+
- (d.size===PNEW?`<label>${t.isN?'Talla':'Talla nueva'}<input id="sn" value="${h(d.sn||'')}" placeholder="Ej. 4 o 6-9 m"></label>`:'')+
- (t.isN?'':`<label>Color<select id="pcl">${opt(t.CL,d.color)}<option value="${PNEW}"${d.color===PNEW?' selected':''}>➕ Color nuevo…</option></select></label>`)+
- (d.color===PNEW?`<label>${t.isN?'Color':'Color nuevo'}<input id="cn" value="${h(d.cn||'')}" placeholder="Ej. Blanco y rosa"></label>`:'')+
- (t.ex?`<div class="mu" style="font-size:.85rem;margin:2px 0 8px">Ya la tienes: stock ${t.ex.stock} · venta ${m(t.ex.price)}${+t.ex.cost>0?' · último costo '+m(t.ex.cost):''}</div>`
-  :`<label>Precio de venta (S/)<input id="pr" type="number" step="0.01" min="0" inputmode="decimal" value="${h(d.pr||'')}"></label><div class="mu" style="font-size:.8rem;margin:-2px 0 8px">Es una prenda o talla nueva: se crea con stock 0 y el stock sube al recibir el pedido.</div>`)+
- `<div class="e2"><label>Cantidad<input id="pq" type="number" min="1" value="${h(d.q||1)}"></label><label>Precio por mayor (c/u)<input id="pc" type="number" step="0.01" min="0" inputmode="decimal" value="${h(d.c??'')}"></label></div><button class="btn s" data-e="pline">+ Agregar a la compra</button><label style="display:flex;align-items:center;gap:10px;margin:16px 0 4px"><input type="checkbox" id="prc" style="width:auto;min-height:0"${p.rc===false?'':' checked'}><span>Ya compré y me llevé la mercadería</span></label><div class="mu" style="font-size:.8rem;margin:0 0 10px">Marcado: el stock sube y el gasto se anota ahora. Sin marcar: queda pendiente hasta que toques Recibir.</div><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" data-e="psave">Guardar compra · ${m(sum(p.l,l=>l.q*l.c))}</button></div>`);
-}
 const URLN=u=>{u=String(u||'').trim();if(!u)return null;if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return/^https?:$/.test(x.protocol)&&x.hostname.includes('.')?x.href:null}catch(e){return null}};
 function supForm(s){
  open(`<h2>${s?'Editar proveedor':'Nuevo proveedor'}</h2><label>Nombre<input id="sn" value="${h(s?.name||'')}"></label><label>Teléfono<input id="sp" type="tel" value="${h(s?.phone||'')}"></label><label>Ubicación en Google Maps<input id="sm" type="url" inputmode="url" autocomplete="off" placeholder="Pega aquí el enlace de Maps" value="${h(s?.maps_url||'')}"></label><label>Otro enlace<input id="sl" type="url" inputmode="url" autocomplete="off" placeholder="Instagram, catálogo, página web…" value="${h(s?.link||'')}"></label><p class="mu" style="font-size:.8rem;margin:0 0 6px">Puedes dejarlos vacíos y agregarlos después tocando ✏️ en el proveedor.</p><div class="rw"><button class="btn ghost" onclick="edlg.close()">Cancelar</button><button class="btn" data-e="sups" data-id="${h(s?.id||'')}">Guardar</button></div>${s?`<button class="ib" style="width:100%;margin-top:12px;color:#C85A5A" data-e="supd" data-id="${h(s.id)}">🗑 Eliminar proveedor</button>`:''}`)}
-const keepS=()=>{if(!E.po||!$('#ps'))return;const d=E.po.d,g=i=>$('#'+i)?.value;E.po.s=g('ps');
- ['pprod:prod','psz:size','pcl:color','pn:pn','pcat:pcat','sn:sn','cn:cn','pr:pr','pq:q'].forEach(x=>{const[i,k]=x.split(':');if($('#'+i))d[k]=g(i)});
- if($('#pc')){if(g('pc')!==String(d.c??''))d.ca=false;d.c=g('pc')}
- if($('#prc'))E.po.rc=$('#prc').checked};
-
 const A={
  mtog:b=>{const c=b.closest('.emr2');c.classList.toggle('open')},
  mmenu:b=>{const s=b.dataset.s,id=b.dataset.id,sid=b.dataset.sid,
@@ -354,7 +323,7 @@ const A={
   v.stock+=d;X.inventario();
   const r=await sb.from('product_variants').update({stock:v.stock}).eq('id',v.id);if(r.error){toast(r.error.message,1);reload()}},
  pedit:b=>{const d=document.createElement('dialog');d.className='pf';
-  d.innerHTML=`<button class="btn ghost s">← Volver</button><iframe title="Producto" src="/admin?embed=1${b.dataset.id?'&p='+encodeURIComponent(b.dataset.id):''}"></iframe>`;
+  d.innerHTML=`<button class="btn ghost s">← Volver</button><iframe title="Producto" src="/admin?embed=1${b.dataset.id?'&p='+encodeURIComponent(b.dataset.id):''}${b.dataset.buy?'&buy=1':''}"></iframe>`;
   const msg=e=>{if(e.origin===location.origin&&e.data==='pf-close'&&e.source===d.querySelector('iframe').contentWindow)d.close()};
   addEventListener('message',msg);d.querySelector('button').onclick=()=>d.close();
   d.onclose=()=>{removeEventListener('message',msg);d.remove();reload()};document.body.append(d);d.showModal()},
@@ -393,35 +362,7 @@ inv:b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;open(`<h2>Editar p
    const r=await ok(sb.from('products').insert({name:pn,slug:sg,category_id:$('#apc').value,is_active:false}).select('id').single());if(!r)return;pid=r.data.id}
   const r2=await ok(sb.from('product_variants').insert({product_id:pid,size,color,color_hex:(typeof hexOf==='function'?hexOf(color):'#dddddd'),price,cost:Math.max(0,+$('#aco').value||0),stock:Math.max(0,parseInt($('#ast').value)||0),min_stock:Math.max(0,parseInt($('#amn').value)||0)}),isN?'Prenda agregada. Para mostrarla en la tienda actívala en Productos.':'Prenda agregada');
   if(r2){dg.close();reload()}},
- newp:()=>{E.po={s:E.S[0]?.id||'',l:[],d:{q:1,c:''}};pod()},
- pline:()=>{keepS();const d=E.po.d,t=pst(),q=parseInt(d.q),c=+d.c;
-  if(!(q>0))return toast('Escribe la cantidad.',1);
-  if(!(c>0))return toast('Escribe el precio por mayor.',1);
-  let line;
-  if(t.ex)line={v:t.ex.id,q,c};
-  else{
-   if(t.isN&&!t.pn)return toast('Escribe el nombre del producto.',1);
-   if(t.isN&&t.PR.some(x=>nk(x.n)===nk(t.pn)))return toast('Ese producto ya existe: elígelo en la lista.',1);
-   if(t.isN&&!(d.pcat||E.C[0]?.id))return toast('Primero crea una categoría en la pestaña Categorías.',1);
-   if(!t.sv)return toast('Escribe la talla.',1);
-   if(!t.cv)return toast('Escribe el color.',1);
-   if(!(+d.pr>0))return toast('Escribe el precio de venta.',1);
-   line={q,c,nw:{pid:t.isN?null:d.prod,pname:t.pn,size:t.sv,color:t.cv,price:+d.pr,cat:d.pcat||E.C[0]?.id}}}
-  E.po.l.push(line);d.q=1;d.c='';d.ca=false;d.sn='';pod()},
- pdel:b=>{keepS();E.po.l.splice(+b.dataset.i,1);pod()},
- psave:async()=>{keepS();const p=E.po;if(!p.s||!p.l.length)return toast('Elige proveedor y agrega productos.',1);
-  const mp={},mv={};p.l.forEach(l=>{if(l.nw?.pid)mp[nk(l.nw.pname)]=l.nw.pid});
-  for(const l of p.l){if(l.v)continue;const n=l.nw;let pid=n.pid||mp[nk(n.pname)];
-   if(!pid){const r=await ok(sb.from('products').insert({name:n.pname,slug:(typeof slug==='function'?slug(n.pname):nk(n.pname).replace(/\s+/g,'-')+'-'+Math.random().toString(36).slice(2,5)),category_id:n.cat,is_active:false}).select('id').single());if(!r)return;pid=r.data.id}
-   n.pid=pid;mp[nk(n.pname)]=pid;
-   const key=pid+'|'+nk(n.size)+'|'+nk(n.color);
-   if(!mv[key]){const r=await ok(sb.from('product_variants').insert({product_id:pid,size:n.size,color:n.color,color_hex:(typeof hexOf==='function'?hexOf(n.color):'#dddddd'),price:n.price,stock:0,cost:l.c}).select('id').single());if(!r)return;mv[key]=r.data.id}
-   l.v=mv[key]}
-  const r=await ok(sb.from('purchases').insert({supplier_id:p.s,total:sum(p.l,l=>l.q*l.c)}).select('id').single());if(!r)return;
-  if(!await ok(sb.from('purchase_items').insert(p.l.map(l=>({purchase_id:r.data.id,variant_id:l.v,qty:l.q,unit_cost:l.c})))))return;
-  if(p.rc!==false)await ok(sb.rpc('erp_receive_purchase',{p_id:r.data.id}),'Compra guardada ✓ El stock ya subió');
-  else toast('Guardado como pendiente. Toca Recibir cuando te lo entreguen.');
-  dg.close();reload()},
+ newp:()=>A.pedit({dataset:{buy:'1'}}),
  purdel:async b=>{const id=b.dataset.id;
   if(!await ask('¿Eliminar esta compra cancelada?','Se borra del historial. No cambia tu stock ni tus cuentas.','Sí, eliminar'))return;
   const del=()=>sb.from('purchases').delete().eq('id',id).eq('status','cancelada').select('id');
@@ -479,10 +420,6 @@ inv:b=>{const v=E.V.find(x=>x.id===b.dataset.id);if(!v)return;open(`<h2>Editar p
 };
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-e]');if(b&&(dg.contains(b)||b.classList.contains('efab')||$('#v')?.contains(b)))A[b.dataset.e]?.(b)});
 document.addEventListener('change',ev=>{const t=ev.target;
- if(['pprod','psz','pcl'].includes(t.id)&&E.po&&$('#ps')){keepS();const d=E.po.d;
-  if(t.id==='pprod'){d.size='';d.color='';d.sn='';d.cn='';d.pr=''}
-  const q=pst();if(q.ex&&+q.ex.cost>0&&(d.c===''||d.c==null||d.ca)){d.c=q.ex.cost;d.ca=true}
-  pod()}
  if(t.id==='mk'){E.mk=t.value;mform()}
  if(t.classList?.contains('ecp')){const c=E.cart.find(x=>x.id===t.dataset.id);if(c){c.p=+t.value||0;vcart()}}});
 document.addEventListener('input',ev=>{autofill(ev.target);if(['mp','mx','mq'].includes(ev.target.id)){const p=+$('#mp').value||0,c=+$('#mx').value||0,q=parseInt($('#mq').value)||1;$('#mprev').innerHTML=`Vendes ${m(p*q)} · Ganancia <b>${m((p-c)*q)}</b>`}});
