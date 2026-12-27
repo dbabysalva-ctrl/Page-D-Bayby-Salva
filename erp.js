@@ -135,7 +135,7 @@ X.compras=()=>{
   return `<div class="card"><div class="rw"><span>Compraste este mes</span><b>${m(sum(mc,p=>+p.total||0))}</b></div><div class="mu">${mc.length} compra(s) · ${sum(mc.flatMap(p=>p.purchase_items||[]),i=>i.qty)} prendas</div></div>`})()+
  (E.P.map(p=>`<div class="card"><div class="rw"><b>${h(p.suppliers?.name||'Sin proveedor')}</b><span class="etag ${p.status==='recibida'?'eok':p.status==='cancelada'?'ee':'ew'}">${p.status==='recibida'?'comprada':p.status==='pendiente'?'por recibir':p.status}</span></div><div class="mu">${p.created_at.slice(0,10)} · ${m(p.total)}</div>`+
   p.purchase_items.map(i=>`<div class="mu">• ${i.qty} × ${h(vn(E.V.find(v=>v.id===i.variant_id)))} @ ${m(i.unit_cost)}</div>`).join('')+
-  (p.status==='pendiente'?`<div class="rw" style="margin-top:10px"><button class="btn s" data-e="recv" data-id="${p.id}">Recibir</button><button class="ib" data-e="cancp" data-id="${p.id}">Cancelar</button></div>`:p.status==='cancelada'?`<div class="rw" style="margin-top:10px"><span></span><button class="ib" data-e="purdel" data-id="${p.id}" style="color:#C85A5A">🗑 Eliminar</button></div>`:'')+'</div>').join('')||'<div class="card mu">Aún no hay compras.</div>')+
+  (p.status==='pendiente'?`<div class="rw" style="margin-top:10px"><button class="btn s" data-e="recv" data-id="${p.id}">Recibir</button><button class="ib" data-e="cancp" data-id="${p.id}">Cancelar</button></div>`:p.status==='cancelada'?`<div class="rw" style="margin-top:10px"><span></span><button class="ib" data-e="purdel" data-id="${p.id}" style="color:#C85A5A">🗑 Eliminar</button></div>`:p.status==='recibida'?`<div class="rw" style="margin-top:10px"><button class="btn s" data-e="vendp" data-id="${p.id}">🛒 Ya se vendió</button><button class="ib" data-e="delc" data-id="${p.id}" style="color:#C85A5A">🗑 Eliminar</button></div>`:'')+'</div>').join('')||'<div class="card mu">Aún no hay compras.</div>')+
  `<div class="esh"><h2>Proveedores</h2><button class="btn s" data-e="newsup">+ Proveedor</button></div>`+
  (E.S.map(s=>{const a=(u,t)=>{const x=URLN(u);return x?`<a class="btn s ghost" href="${h(x)}" target="_blank" rel="noopener noreferrer" style="flex:0 0 auto;display:inline-flex;align-items:center;text-decoration:none">${t}</a>`:''},ln=a(s.maps_url,'📍 Mapa')+a(s.link,'🔗 Enlace');
   return `<div class="card"><div class="rw"><b>${h(s.name)}</b><button class="ib" data-e="supe" data-id="${h(s.id)}" aria-label="Editar proveedor">✏️</button></div>${s.phone?`<div class="mu">${h(s.phone)}</div>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${ln||'<span class="mu" style="font-size:.8rem">Sin enlaces · toca ✏️ para agregarlos</span>'}</div></div>`}).join('')||'<div class="card mu">Agrega tu primer proveedor.</div>');
@@ -407,6 +407,12 @@ const A={
   if(r.error)return toast('No se pudo eliminar: faltan permisos en Supabase (ejecuta el SQL de permisos).',1);
   if(!r.data?.length)return toast('No se pudo eliminar: faltan permisos en Supabase (ejecuta el SQL de permisos).',1);
   toast('Compra eliminada');reload()},
+ vendp:b=>{const p=E.P.find(x=>String(x.id)===b.dataset.id);if(!p)return;const Q=new Map();
+  p.purchase_items.forEach(i=>Q.set(i.variant_id,(Q.get(i.variant_id)||0)+i.qty));let n=0;
+  Q.forEach((q,id)=>{const v=E.V.find(x=>x.id===id);if(!v||v.stock<=0)return;n++;const c=E.cart.find(x=>x.id===id),k=Math.min(q,v.stock);if(c)c.q=k;else E.cart.push({id,q:k,p:+v.price||0})});
+  if(!n)return toast('Ya no queda stock de esas prendas.',1);
+  E.sec='ventas';E.q='';draw();toast('Deja solo lo que vendiste y toca Cobrar.')},
+ delc:async b=>{if(await ask('¿Eliminar esta compra?','Se quitan sus prendas del stock y su gasto de Cuentas. Úsalo solo si la anotaste por error.','Sí, eliminar')&&await ok(sb.rpc('erp_delete_purchase',{p_id:b.dataset.id}),'Compra eliminada'))reload()},
  recv:async b=>{if(await ask('¿Marcar como recibido?','Sube el stock de cada prenda, actualiza el costo y registra el gasto en Cuentas.','Sí, recibir')&&await ok(sb.rpc('erp_receive_purchase',{p_id:b.dataset.id}),'Stock actualizado ✓'))reload()},
  cancp:async b=>{if(await ask('¿Cancelar el pedido?','No cambia el stock ni las cuentas.','Sí, cancelar')&&await ok(sb.from('purchases').update({status:'cancelada'}).eq('id',b.dataset.id).eq('status','pendiente'),'Pedido cancelado'))reload()},
  newsup:()=>supForm(),
